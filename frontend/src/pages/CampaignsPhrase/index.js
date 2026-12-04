@@ -28,12 +28,6 @@ import CampaignModalPhrase from "../../components/CampaignModalPhrase";
 import { AddCircle, TextFields, Link as LinkIcon } from "@mui/icons-material";
 import { CircularProgress, Grid, Stack, Chip, Box, Tooltip } from "@mui/material";
 import { Can } from "../../components/Can";
-import {
-  colorBackgroundTable,
-  colorLineTable,
-  colorLineTableHover,
-  colorTopTable,
-} from "../../styles/styles";
 
 const reducer = (state, action) => {
   if (action.type === "LOAD_CAMPAIGNS") {
@@ -84,7 +78,7 @@ const reducer = (state, action) => {
 const useStyles = makeStyles((theme) => ({
   mainPaper: {
     flex: 1,
-    backgroundColor: colorBackgroundTable(),
+    backgroundColor: theme.palette.background.paper,
     borderRadius: 12,
     padding: theme.spacing(1),
     overflowY: "scroll",
@@ -317,16 +311,16 @@ const CampaignsPhrase = () => {
         <Stack>
           {/* ALTERAÇÃO: Header da tabela com nova coluna de conexões */}
           <Grid container style={{ padding: "8px" }}>
-            <Grid item xs={3} style={{ color: colorTopTable() }}>
+            <Grid item xs={3} style={{ color: "var(--muted)", fontWeight: 700, fontSize: 12 }}>
               Nome
             </Grid>
-            <Grid item xs={3} style={{ color: colorTopTable() }} align="center">
+            <Grid item xs={3} style={{ color: "var(--muted)", fontWeight: 700, fontSize: 12 }} align="center">
               Conexões
             </Grid>
-            <Grid item xs={3} style={{ color: colorTopTable() }} align="center">
+            <Grid item xs={3} style={{ color: "var(--muted)", fontWeight: 700, fontSize: 12 }} align="center">
               Status
             </Grid>
-            <Grid item xs={3} align="end" style={{ color: colorTopTable() }}>
+            <Grid item xs={3} align="end" style={{ color: "var(--muted)", fontWeight: 700, fontSize: 12 }}>
               {i18n.t("contacts.table.actions")}
             </Grid>
           </Grid>
@@ -348,11 +342,11 @@ const CampaignsPhrase = () => {
                     key={flow.id}
                     sx={{
                       padding: "8px",
-                      backgroundColor: colorLineTable(),
+                      borderBottom: "1px solid var(--line)",
                       borderRadius: 4,
                       marginTop: 0.5,
                       "&:hover": {
-                        backgroundColor: colorLineTableHover(),
+                        backgroundColor: "var(--surface-2)",
                       },
                     }}
                   >
@@ -361,7 +355,7 @@ const CampaignsPhrase = () => {
                       <Stack
                         justifyContent={"center"}
                         height={"100%"}
-                        style={{ color: "#ededed" }}
+                       
                       >
                         <Stack direction={"row"} alignItems="center">
                           <TextFields />
@@ -371,7 +365,7 @@ const CampaignsPhrase = () => {
                             </Typography>
                             {/* Exibir número de frases como informação adicional */}
                             {flow.phrase && Array.isArray(flow.phrase) && (
-                              <Typography variant="caption" style={{ color: "#bbb" }}>
+                              <Typography variant="caption" style={{ color: "var(--muted)" }}>
                                 {flow.phrase.length} frase(s) configurada(s)
                               </Typography>
                             )}
@@ -388,7 +382,7 @@ const CampaignsPhrase = () => {
                     </Grid>
 
                     {/* Coluna do Status */}
-                    <Grid item xs={3} align="center" style={{ color: "#ededed" }}>
+                    <Grid item xs={3} align="center">
                       <Stack justifyContent={"center"} height={"100%"}>
                         <Chip 
                           label={flow.status ? "Ativo" : "Desativado"}
@@ -410,7 +404,7 @@ const CampaignsPhrase = () => {
                           }}
                           title="Editar campanha"
                         >
-                          <EditIcon style={{ color: "#ededed" }} />
+                          <EditIcon />
                         </IconButton>
                         <Can
                           role={user.profile}
@@ -424,7 +418,7 @@ const CampaignsPhrase = () => {
                               }}
                               title="Excluir campanha"
                             >
-                              <DeleteOutlineIcon style={{ color: "#ededed" }} />
+                              <DeleteOutlineIcon />
                             </IconButton>
                           )}
                         />
@@ -437,12 +431,12 @@ const CampaignsPhrase = () => {
                   justifyContent={"center"}
                   alignItems={"center"}
                   minHeight={"20vh"}
-                  style={{ color: "#ededed" }}
+                 
                 >
                   <Typography variant="body1">
                     Nenhuma campanha encontrada
                   </Typography>
-                  <Typography variant="body2" style={{ marginTop: "8px", color: "#bbb" }}>
+                  <Typography variant="body2" style={{ marginTop: "8px", color: "var(--muted)" }}>
                     Clique em "Nova Campanha" para criar sua primeira campanha de fluxo
                   </Typography>
                 </Stack>

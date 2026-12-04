@@ -1,10 +1,10 @@
-/** 
+/**
  * @TercioSantos-0 |
  * serviço/atualizar 1 configuração da empresa |
  * @params:companyId/column(name)/data
  */
 import sequelize from "../../database";
-import CompaniesSettings from "../../models/CompaniesSettings";
+import { settingColumn } from "./settingColumn";
 
 type Params = {
   companyId: number,
@@ -14,7 +14,11 @@ type Params = {
 
 const UpdateCompanySettingsService = async ({companyId, column, data}:Params): Promise<any> => {
 
-  const [results, metadata] = await sequelize.query(`UPDATE "CompaniesSettings" SET "${column}"='${data}' WHERE "companyId"=${companyId}`)
+  // O valor sempre foi gravado como texto; mantido, agora como parâmetro.
+  const [results] = await sequelize.query(
+    `UPDATE "CompaniesSettings" SET "${settingColumn(column)}" = :data WHERE "companyId" = :companyId`,
+    { replacements: { data: String(data), companyId } }
+  );
 
   return results;
 };

@@ -1591,7 +1591,6 @@ const FlowBuilderSingleBlockModal = ({
           <DialogActions>
             <Button
               onClick={handleClose}
-              color="secondary"
               variant="outlined"
               style={{ display: loading && "none" }}
             >

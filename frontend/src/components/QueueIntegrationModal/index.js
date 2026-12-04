@@ -688,7 +688,6 @@ const QueueIntegration = ({ open, onClose, integrationId }) => {
                 )}
                 <Button
                   onClick={handleClose}
-                  color="secondary"
                   disabled={isSubmitting}
                   variant="outlined"
                 >

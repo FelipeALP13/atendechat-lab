@@ -1,0 +1,256 @@
+/*
+ * AtendeChat — Hybrid Premium.
+ * A cor primária (--primaryColor) vem das configurações da empresa e é aplicada
+ * pelo App.js; aqui ficam superfícies, texto, estados, raios e sombras.
+ * Os valores de cor são espelhados em TOKENS (App.js): mudar nos dois.
+ */
+:root {
+  --primaryColor: #7167f8;
+  --accent: #35bfa0;
+
+  /* painel escuro da marca (login) */
+  --nav-bg: #111318;
+  --nav-bg-2: #0c0e12;
+  --nav-hover: #1b1e26;
+  --nav-ink: #a9afbd;
+
+  /* barra lateral */
+  --side-bg: linear-gradient(185deg, #171927 0%, #0c0d15 100%);
+  --side-hover: rgba(255, 255, 255, 0.09);
+  --side-ink: #a4a9bd;
+  --side-strong: #ffffff;
+  --side-line: rgba(255, 255, 255, 0.08);
+
+  --canvas: #ecedf3;
+  --surface: #ffffff;
+  --surface-2: #f4f5f9;
+  --ink: #0e1017;
+  --muted: #5b6275;
+  --line: #e2e4ec;
+
+  --hot: #ff5c45;
+  --warm: #ffb224;
+  --shadow-float: 0 24px 60px -34px rgba(30, 32, 70, 0.35);
+
+  --success: #1c8a72;
+  --warning: #a96a0c;
+  --danger: #c93a4a;
+  --danger-soft: #fdecee;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(17, 19, 24, 0.05), 0 1px 1px rgba(17, 19, 24, 0.03);
+  --shadow: 0 4px 16px -4px rgba(17, 19, 24, 0.1), 0 2px 4px rgba(17, 19, 24, 0.04);
+  --shadow-lg: 0 20px 48px -12px rgba(17, 19, 24, 0.22), 0 4px 10px rgba(17, 19, 24, 0.06);
+
+  --rail-w: 66px;
+  --side-w: 240px;
+  --topbar-h: 56px;
+
+  --font-display: "Bricolage Grotesque", "Inter", sans-serif;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="dark"] {
+  --side-bg: linear-gradient(185deg, #171927 0%, #0c0d15 100%);
+  --side-hover: rgba(255, 255, 255, 0.08);
+  --side-ink: #a9afbd;
+
+  --canvas: #0a0b10;
+  --surface: #13151d;
+  --surface-2: #1a1d28;
+  --ink: #f2f3f8;
+  --muted: #949ab0;
+  --line: #262a38;
+  --shadow-float: 0 30px 70px -30px rgba(0, 0, 0, 0.8);
+
+  --success: #4cd0b1;
+  --warning: #e6ac4a;
+  --danger: #f0717f;
+  --danger-soft: rgba(240, 113, 127, 0.15);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 48px -12px rgba(0, 0, 0, 0.65);
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbars discretas em todo o app */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 126, 150, 0.35) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(120, 126, 150, 0.35);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(120, 126, 150, 0.55);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primaryColor);
+  outline-offset: 2px;
+}
+
+/* ---------- Padrões das telas de listagem (todo o sistema) ---------- */
+.logged-in-layout main .MuiTableContainer-root,
+.logged-in-layout main .MuiPaper-outlined {
+  border-color: var(--line);
+}
+.logged-in-layout main .MuiTableBody-root .MuiTableRow-root {
+  transition: background-color 0.12s ease;
+}
+.logged-in-layout main .MuiTableBody-root .MuiTableRow-root:hover {
+  background-color: var(--surface-2);
+}
+/* Tabelas largas rolam dentro do próprio cartão, não na página inteira */
+@media (max-width: 700px) {
+  .logged-in-layout main .MuiPaper-root > .MuiTable-root {
+    display: block;
+    overflow-x: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ações de linha: discretas até o ponteiro chegar */
+.logged-in-layout main .MuiTableCell-body .MuiIconButton-root {
+  color: var(--muted);
+}
+.logged-in-layout main .MuiTableCell-body .MuiIconButton-root:hover {
+  color: var(--primaryColor);
+  background: var(--surface-2);
+}
+.logged-in-layout main .MuiTableCell-body {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+/* Ícones de ação herdam a cor do botão, mesmo quando têm cor própria */
+.logged-in-layout main .MuiTableCell-body .MuiIconButton-root .MuiSvgIcon-root {
+  color: inherit;
+}
+
+/* ---------- Calendário (Agendamentos) ---------- */
+.logged-in-layout .rbc-calendar { color: var(--ink); font-size: 13px; }
+.logged-in-layout .rbc-month-view,
+.logged-in-layout .rbc-time-view,
+.logged-in-layout .rbc-agenda-view table.rbc-agenda-table {
+  border-color: var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.logged-in-layout .rbc-header,
+.logged-in-layout .rbc-month-row + .rbc-month-row,
+.logged-in-layout .rbc-day-bg + .rbc-day-bg,
+.logged-in-layout .rbc-header + .rbc-header,
+.logged-in-layout .rbc-time-content,
+.logged-in-layout .rbc-time-content > * + * > *,
+.logged-in-layout .rbc-timeslot-group,
+.logged-in-layout .rbc-time-header-content { border-color: var(--line); }
+.logged-in-layout .rbc-header {
+  padding: 8px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+.logged-in-layout .rbc-off-range-bg { background: var(--surface-2); }
+.logged-in-layout .rbc-off-range { color: var(--muted); opacity: 0.6; }
+.logged-in-layout .rbc-today { background: color-mix(in srgb, var(--primaryColor) 9%, transparent); }
+.logged-in-layout .rbc-toolbar button {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--surface);
+  font-family: inherit;
+}
+.logged-in-layout .rbc-toolbar button:hover { background: var(--surface-2); color: var(--ink); }
+.logged-in-layout .rbc-toolbar button.rbc-active,
+.logged-in-layout .rbc-toolbar button.rbc-active:hover {
+  background: color-mix(in srgb, var(--primaryColor) 14%, transparent);
+  color: var(--primaryColor);
+  box-shadow: none;
+}
+.logged-in-layout .rbc-event { background: var(--primaryColor); border-radius: 6px; }
+
+/* ---------- Senha de balcão (Atendimentos): espera em destaque e linha picotada ---------- */
+:root {
+  --senha-line: #cfd4dd;
+  --senha-signal: #c4330f;
+}
+:root[data-theme="dark"] {
+  --senha-line: rgba(255, 255, 255, 0.16);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primaryColor) 30%, transparent);
+}
+
+/* ---------- Movimento: só entrada de tela, em opacidade ---------- */
+@keyframes ac-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.logged-in-layout main > * {
+  animation: ac-enter 0.22s var(--ease-out);
+}
+
+/* ---------- Avisos (toasts) ---------- */
+.Toastify__toast {
+  border-radius: var(--radius-lg) !important;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg) !important;
+  font-family: inherit !important;
+  font-size: 13.5px;
+}
+.Toastify__toast--default {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+}
+
+/* ---------- Pista ao vivo: painéis soltos sobre o fundo (telas com MainContainer) ---------- */
+.logged-in-layout .ac-page > .MuiPaper-root:not(.MuiAlert-root):not(.MuiAppBar-root) {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-float);
+}
+.logged-in-layout .ac-page > .MuiPaper-root .MuiTableCell-head {
+  background: transparent;
+  border-bottom-color: var(--line);
+}
+.logged-in-layout .ac-page .MuiTableCell-body {
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+.logged-in-layout main .MuiTypography-h4,
+.logged-in-layout main .MuiTypography-h5 {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}

@@ -240,10 +240,6 @@ const BirthdaySettings = () => {
 
   return (
     <Box className={classes.root}>
-      <Typography variant="h4" gutterBottom>
-        🎂 Configurações de Aniversário
-      </Typography>
-
       {/* Configurações de Usuários */}
       <Paper className={classes.paper}>
         <Box display="flex" alignItems="center" justifyContent="space-between">

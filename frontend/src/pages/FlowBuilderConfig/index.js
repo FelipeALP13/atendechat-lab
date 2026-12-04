@@ -1592,7 +1592,7 @@ export const FlowBuilderConfig = () => {
             style={{
               //backgroundImage: `url(${imgBackground})`,
               //backgroundSize: "cover"
-              backgroundColor: "#F8F9FA"
+              backgroundColor: theme.palette.background.default
             }}
             edgeTypes={edgeTypes}
             variant={"cross"}

@@ -96,7 +96,7 @@ const messages = {
           name: "Nome",
           numberAppointments: "Quantidade de Atendimentos",
           statusNow: "Atual",
-          totalCallsUser: "Total de atendimentos por usuario",
+          totalCallsUser: "Total de atendimentos por usuário",
           totalAttendances: "Total de atendimentos",
         },
         date: {
@@ -1327,7 +1327,7 @@ const messages = {
         },
         table: {
           priority: "Prioridade",
-          title: "Title",
+          title: "Título",
           text: "Texto",
           mediaName: "Arquivo",
           status: "Status",
@@ -1340,7 +1340,7 @@ const messages = {
           readonly: "Apenas Visualização",
           form: {
             priority: "Prioridade",
-            title: "Title",
+            title: "Título",
             text: "Texto",
             mediaPath: "Arquivo",
             status: "Status",

@@ -33,7 +33,7 @@ import { i18n } from "../../translate/i18n";
 const useStyles = makeStyles((theme) => ({
   dialog: {
     "& .MuiDialog-paper": {
-      borderRadius: 16,
+      borderRadius: 12,
       maxWidth: 600,
       width: "90%",
       overflow: "hidden"

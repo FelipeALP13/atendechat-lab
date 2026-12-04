@@ -68,6 +68,7 @@ import clsx from "clsx";
 import { ReplyMessageContext } from "../../context/ReplyingMessage/ReplyingMessageContext";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import { i18n } from "../../translate/i18n";
+import SuggestReply from "../SuggestReply";
 import toastError from "../../errors/toastError";
 import api, { openApi } from "../../services/api";
 import RecordingTimer from "./RecordingTimer";
@@ -99,16 +100,58 @@ const isMobileDevice = () => {
 
 const useStyles = makeStyles((theme) => ({
   mainWrapper: {
-    background: "#eee",
+    background: theme.palette.background.paper,
     display: "flex",
     flexDirection: "column",
-    alignItems: "center",
-    borderTop: "1px solid rgba(0, 0, 0, 0.12)",
+    alignItems: "stretch",
+    borderTop: `1px solid ${theme.palette.divider}`,
+    borderRadius: 0,
+    border: 0,
+    boxShadow: "none",
+    padding: "8px 14px 12px",
     [theme.breakpoints.down("sm")]: {
       position: "fixed",
       bottom: 0,
       width: "100%",
+      padding: "6px 8px 8px",
     },
+    "& .MuiIconButton-root": {
+      padding: 7,
+      borderRadius: 9,
+      color: theme.palette.text.secondary,
+      "&:hover": {
+        color: theme.palette.primary.main,
+        backgroundColor: theme.mode === "dark" ? "rgba(255,255,255,.05)" : "var(--surface-2)",
+      },
+    },
+    "& .MuiIconButton-root .MuiSvgIcon-root": { fontSize: 21 },
+  },
+  modeTabs: {
+    display: "flex",
+    gap: 4,
+    margin: "0 0 6px 2px",
+  },
+  modeTab: {
+    border: 0,
+    background: "transparent",
+    cursor: "pointer",
+    fontFamily: "inherit",
+    padding: "5px 10px",
+    borderRadius: 8,
+    fontSize: 12,
+    fontWeight: 750,
+    color: theme.palette.text.secondary,
+    "&:hover": { color: theme.palette.text.primary },
+  },
+  modeTabActive: {
+    color: theme.palette.primary.main,
+    background: `${theme.palette.primary.main}17`,
+    "&:hover": { color: theme.palette.primary.main },
+  },
+  modeTabNote: {
+    color: theme.mode === "dark" ? "#f3dc9c" : "#795f04",
+    background: theme.mode === "dark" ? "rgba(229,162,26,.16)" : "#fff1bb",
+    "&:hover": { color: theme.mode === "dark" ? "#f3dc9c" : "#795f04" },
   },
   avatar: {
     width: "50px",
@@ -116,7 +159,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: "25%",
   },
   dropInfo: {
-    background: "#eee",
+    background: theme.palette.background.paper,
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
@@ -133,68 +176,81 @@ const useStyles = makeStyles((theme) => ({
     overflow: "scroll",
   },
   newMessageBox: {
-    background: theme.palette.background.default,
     width: "100%",
     display: "flex",
-    padding: "7px",
+    gap: 2,
+    padding: "4px 4px 4px 6px",
     alignItems: "center",
+    borderRadius: 18,
+    border: "1px solid transparent",
+    background: "var(--surface-2)",
+    transition: "border-color .15s ease, box-shadow .15s ease",
+    "&:focus-within": {
+      borderColor: `${theme.palette.primary.main}88`,
+      boxShadow: `0 0 0 3px ${theme.palette.primary.main}1a`,
+    },
   },
   messageInputWrapper: {
-    padding: 6,
-    marginRight: 7,
-    background: theme.palette.background.paper,
+    padding: "6px 8px",
+    marginRight: 4,
+    background: "transparent",
     display: "flex",
-    borderRadius: 20,
+    borderRadius: 10,
     flex: 1,
     position: "relative", // ✅ Essencial para o position absolute funcionar
     zIndex: 10, // ✅ Z-index base
   },
 
   messageInputWrapperPrivate: {
-    padding: 6,
-    marginRight: 7,
-    background: "#F0E68C",
+    padding: "6px 8px",
+    marginRight: 4,
+    background: theme.mode === "dark" ? "rgba(229,162,26,.12)" : "#fffdf3",
+    border: `1px dashed ${theme.mode === "dark" ? "rgba(229,162,26,.5)" : "#e8cc69"}`,
     display: "flex",
-    borderRadius: 20,
+    borderRadius: 10,
     flex: 1,
     position: "relative", // ✅ Essencial para o position absolute funcionar
     zIndex: 10, // ✅ Z-index base
   },
 
   messageInputWrapperPending: {
-    padding: 6,
-    marginRight: 7,
-    background: "#FFE0B2",
+    padding: "6px 8px",
+    marginRight: 4,
+    background: theme.mode === "dark" ? "rgba(229,162,26,.12)" : "#fff5e6",
     display: "flex",
-    borderRadius: 20,
+    borderRadius: 10,
     flex: 1,
     position: "relative", // ✅ Essencial para o position absolute funcionar
-    border: "2px solid #FF9800",
+    border: "1px solid #f0b45a",
     zIndex: 10, // ✅ Z-index base
   },
   messageInput: {
-    paddingLeft: 10,
+    paddingLeft: 4,
     flex: 1,
     border: "none",
+    fontSize: 14,
+    color: theme.palette.text.primary,
   },
   messageInputPrivate: {
-    paddingLeft: 10,
+    paddingLeft: 4,
     flex: 1,
     border: "none",
-    color: grey[800],
+    fontSize: 14,
+    color: theme.mode === "dark" ? "#f3dc9c" : "#614f18",
   },
   messageInputPending: {
-    paddingLeft: 10,
+    paddingLeft: 4,
     flex: 1,
     border: "none",
-    color: "#E65100",
+    fontSize: 14,
+    color: theme.mode === "dark" ? "#f3c88a" : "#9a5b00",
     fontWeight: 500,
   },
   sendMessageIcons: {
-    color: grey[700],
+    color: theme.palette.primary.main,
   },
   ForwardMessageIcons: {
-    color: grey[700],
+    color: theme.palette.text.secondary,
     transform: "scaleX(-1)",
   },
   uploadInput: {
@@ -207,8 +263,8 @@ const useStyles = makeStyles((theme) => ({
     position: "relative",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: theme.mode === "light" ? "#ffffff" : "#202c33",
-    borderTop: "1px solid rgba(0, 0, 0, 0.12)",
+    backgroundColor: theme.palette.background.paper,
+    borderTop: `1px solid ${theme.palette.divider}`,
   },
   emojiBox: {
     position: "absolute",
@@ -244,17 +300,14 @@ const useStyles = makeStyles((theme) => ({
     width: "100%",
     alignItems: "center",
     justifyContent: "center",
-    paddingTop: 8,
-    paddingLeft: 73,
-    paddingRight: 7,
-    backgroundColor: theme.palette.optionsBackground,
+    padding: "2px 0 8px",
   },
   replyginMsgContainer: {
     flex: 1,
     marginRight: 5,
     overflowY: "hidden",
-    backgroundColor: theme.mode === "light" ? "#f0f0f0" : "#1d282f",
-    borderRadius: "7.5px",
+    backgroundColor: theme.mode === "light" ? "#f4f5f8" : "rgba(255,255,255,.05)",
+    borderRadius: 10,
     display: "flex",
     position: "relative",
   },
@@ -1837,6 +1890,29 @@ const MessageInput = ({
 
           {(replyingMessage && renderReplyingMessage(replyingMessage)) ||
             (editingMessage && renderReplyingMessage(editingMessage))}
+          {!isTicketPending() && (
+            <div className={classes.modeTabs} role="tablist" aria-label="Tipo de mensagem">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!privateMessage}
+                className={`${classes.modeTab} ${!privateMessage ? classes.modeTabActive : ""}`}
+                onClick={() => privateMessage && handlePrivateMessage()}
+              >
+                Responder
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={privateMessage}
+                className={`${classes.modeTab} ${privateMessage ? classes.modeTabNote : ""}`}
+                onClick={() => !privateMessage && handlePrivateMessage()}
+              >
+                Nota interna
+              </button>
+              {!privateMessage && <SuggestReply ticketId={ticketId} />}
+            </div>
+          )}
           <div className={classes.newMessageBox}>
             {!isTicketPending() && (
               <Hidden only={["sm", "xs"]}>

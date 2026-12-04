@@ -24,7 +24,7 @@ import basicAuth from 'basic-auth';
 export const isBullAuth = (req, res, next) => {
   const user = basicAuth(req);
 
-  if (!user || user.name !== process.env.BULL_USER || user.pass !== process.env.BULL_PASS) {
+  if (!process.env.BULL_USER || !process.env.BULL_PASS || !user || user.name !== process.env.BULL_USER || user.pass !== process.env.BULL_PASS) {
     res.set('WWW-Authenticate', 'Basic realm="example"');
     return res.status(401).send('Authentication required.');
   }

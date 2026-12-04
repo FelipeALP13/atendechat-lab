@@ -21,118 +21,44 @@ import api from '../../services/api';
 
 const useStyles = makeStyles(theme => ({
   card: {
-    padding: theme.spacing(0.8),
-    background: '#fff',
-    borderRadius: 8,
-    boxShadow: '0px 10px 17px -10px rgba(0, 0, 0, 0.59)',
+    padding: theme.spacing(1.5),
+    background: theme.palette.background.paper,
+    border: `1px solid ${theme.palette.divider}`,
+    borderRadius: 16,
+    boxShadow: 'var(--shadow-sm)',
     marginBottom: theme.spacing(1),
     cursor: 'grab',
     display: 'flex',
     flexDirection: 'column',
     position: 'relative',
-    marginRight: theme.spacing(0.5),
   },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    marginBottom: theme.spacing(0.5),
-    justifyContent: 'space-between',
-  },
-  leftHeader: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-  avatar: {
-    marginRight: theme.spacing(1),
-    width: theme.spacing(3),
-    height: theme.spacing(3),
-  },
-  cardTitle: {
-    fontSize: '1rem',
-    fontWeight: 'bold',
-    color: theme.mode === "light" ? theme.palette.text.primary : "#000",
-  },
-  ticketNumber: {
-    fontSize: '0.9rem',
-    fontWeight: 'bold',
-    color: "#757575",
-  },
-  divider: {
-    background: "#e6e6e6",
-  },
-  lastMessageTime: {
-    fontSize: '0.8rem',
-    color: "#757575",
-  },
-  lastMessageTimeUnread: {
-    fontSize: '0.8rem',
-    color: theme.palette.success.main,
-    fontWeight: 'bold',
-  },
-  cardDescription: {
-    fontSize: '0.9rem',
-    color: "#757575",
-    flexGrow: 1,
-    marginRight: theme.spacing(1),
-  },
-  valueRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: theme.spacing(1),
-  },
-  descriptionRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: theme.spacing(1),
-  },
-  footer: {
-    display: 'flex',
-    alignItems: 'center',
-    marginTop: 'auto',
-  },
-  cardButton: {
-    fontSize: '0.5rem',
-    padding: '2px 6px',
-    color: '#fff',
-    backgroundColor: theme.palette.primary.main,
-    borderRadius: '10px',
-    '&:hover': {
-      backgroundColor: theme.palette.primary.dark,
-    },
-  },
+  header: { display: 'flex', alignItems: 'center', marginBottom: theme.spacing(1), justifyContent: 'space-between', gap: 8 },
+  leftHeader: { display: 'flex', alignItems: 'center', minWidth: 0 },
+  avatar: { marginRight: theme.spacing(1), width: 28, height: 28, borderRadius: 9 },
+  cardTitle: { fontSize: 13.5, fontWeight: 700, color: theme.palette.text.primary },
+  ticketNumber: { fontSize: 11, fontWeight: 600, color: theme.palette.text.secondary, whiteSpace: 'nowrap' },
+  divider: {},
+  lastMessageTime: { fontSize: 11, color: theme.palette.text.secondary },
+  lastMessageTimeUnread: { fontSize: 11, color: theme.palette.success.main, fontWeight: 700 },
+  cardDescription: { fontSize: 12.5, color: theme.palette.text.secondary, flexGrow: 1, marginRight: theme.spacing(1) },
+  valueRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: theme.spacing(1) },
+  descriptionRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: theme.spacing(0.5, 0, 1) },
+  footer: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 'auto' },
+  cardButton: { fontSize: 12, padding: '3px 10px', color: theme.palette.primary.main, backgroundColor: `${theme.palette.primary.main}17` },
   connectionTag: {
-    background: "#000",
-    color: '#FFF',
-    padding: '2px 6px',
-    fontWeight: 'bold',
-    borderRadius: '10px',
-    fontSize: '0.5rem',
+    background: theme.palette.tabHeaderBackground,
+    color: theme.palette.text.secondary,
+    padding: '2px 8px',
+    fontWeight: 700,
+    borderRadius: 6,
+    fontSize: 11,
     marginLeft: 'auto',
   },
-  opportunityValue: {
-    fontSize: '0.9rem',
-    color: theme.palette.primary.main,
-    fontWeight: 'bold',
-    cursor: 'pointer',
-  },
-  removeValueButton: {
-    padding: 0,
-    marginLeft: theme.spacing(1),
-    color: theme.palette.error.main,
-  },
-  textField: {
-    '& .MuiOutlinedInput-root': {
-      borderRadius: '10px',
-    },
-  },
-  dialogPaper: {
-    borderRadius: '10px',
-  },
-  dialogButton: {
-    borderRadius: '10px',
-  },
+  opportunityValue: { fontSize: 13, color: theme.palette.primary.main, fontWeight: 700, cursor: 'pointer' },
+  removeValueButton: { padding: 0, marginLeft: theme.spacing(1), color: theme.palette.error.main },
+  textField: {},
+  dialogPaper: {},
+  dialogButton: {},
 }));
 
 const KanbanCard = ({ ticket, index, updateTicket }) => {
@@ -165,11 +91,19 @@ const KanbanCard = ({ ticket, index, updateTicket }) => {
     setOpen(false);
   };
 
+  // O servidor apaga todo campo personalizado ausente da lista: sempre enviar os atuais.
+  const saveCustomValue = async (value) => {
+    const { data } = await api.get(`/contacts/${ticket.contact.id}`);
+    const others = (data.extraInfo || [])
+      .filter(field => field.name !== 'valor')
+      .map(({ name, value }) => ({ name, value }));
+    const extraInfo = value === null ? others : [...others, { name: 'valor', value: value.toString() }];
+    await api.put(`/contacts/${ticket.contact.id}`, { extraInfo });
+  };
+
   const updateContactValue = async (contactId, value) => {
     try {
-      await api.put(`/contacts/${contactId}`, {
-        extraInfo: [{ name: 'valor', value: value.toString() }],
-      });
+      await saveCustomValue(value);
     } catch (error) {
       console.error('Erro ao atualizar o valor:', error);
     }
@@ -177,9 +111,7 @@ const KanbanCard = ({ ticket, index, updateTicket }) => {
 
   const removeContactValue = async () => {
     try {
-      await api.put(`/contacts/${ticket.contact.id}`, {
-        extraInfo: [],
-      });
+      await saveCustomValue(null);
 
       if (valueFieldIndex !== -1) {
         customFields.splice(valueFieldIndex, 1);
@@ -223,7 +155,7 @@ const KanbanCard = ({ ticket, index, updateTicket }) => {
               <Avatar src={ticket.contact.urlPicture} className={classes.avatar} />
               <Tooltip title={ticket.contact.name}>
                 <Typography className={classes.cardTitle}>
-                  {ticket.contact.name?.substring(0, 10) || ' '}
+                  {ticket.contact.name?.substring(0, 18) || ' '}
                 </Typography>
               </Tooltip>
             </div>
@@ -273,11 +205,11 @@ const KanbanCard = ({ ticket, index, updateTicket }) => {
               className={classes.cardButton}
               onClick={handleCardClick}
             >
-              Ver Ticket
+              Abrir conversa
             </Button>
             {ticket.user && (
               <Typography className={classes.connectionTag}>
-                {ticket.user.name.toUpperCase()}
+                {ticket.user.name}
               </Typography>
             )}
           </div>
@@ -302,7 +234,6 @@ const KanbanCard = ({ ticket, index, updateTicket }) => {
             <DialogActions>
               <Button
                 onClick={handleCloseModal}
-                color="secondary"
                 variant="outlined"
                 className={classes.dialogButton}
               >

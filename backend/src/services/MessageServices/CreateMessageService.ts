@@ -1,4 +1,5 @@
 import { getIO } from "../../libs/socket";
+import ForwardToZapflow from "../../helpers/ForwardToZapflow";
 import Contact from "../../models/Contact";
 import Message from "../../models/Message";
 import Queue from "../../models/Queue";
@@ -148,6 +149,7 @@ const CreateMessageService = async ({
         ticket: message.ticket,
         contact: message.ticket.contact
       });
+    ForwardToZapflow(message, companyId);
   }
 
   return message;

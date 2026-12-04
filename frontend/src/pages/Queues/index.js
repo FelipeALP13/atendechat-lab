@@ -17,6 +17,7 @@ import MainContainer from "../../components/MainContainer";
 import MainHeader from "../../components/MainHeader";
 import MainHeaderButtonsWrapper from "../../components/MainHeaderButtonsWrapper";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import Title from "../../components/Title";
 import { i18n } from "../../translate/i18n";
 import toastError from "../../errors/toastError";
@@ -240,8 +241,9 @@ const Queues = () => {
                           <span
                             style={{
                               backgroundColor: queue.color,
-                              width: 60,
-                              height: 20,
+                              width: 14,
+                              height: 14,
+                              borderRadius: "50%",
                               alignSelf: "center",
                             }}
                           />
@@ -290,7 +292,10 @@ const Queues = () => {
                     </TableRow>
                   ))}
                   {loading && <TableRowSkeleton columns={4} />}
-                </>
+                  {!loading && queues.length === 0 && (
+                <TableEmptyRow columns={6} title="Nenhuma fila cadastrada" hint="Filas organizam os atendimentos por equipe." />
+              )}
+            </>
               </TableBody>
             </Table>
           </Paper>

@@ -19,6 +19,7 @@ import MainContainer from "../../components/MainContainer";
 import MainHeader from "../../components/MainHeader";
 import MainHeaderButtonsWrapper from "../../components/MainHeaderButtonsWrapper";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import Title from "../../components/Title";
 import { i18n } from "../../translate/i18n";
 import toastError from "../../errors/toastError";
@@ -94,7 +95,7 @@ const Prompts = () => {
   const classes = useStyles();
 
   const [prompts, dispatch] = useReducer(reducer, []);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [promptModalOpen, setPromptModalOpen] = useState(false);
   const [selectedPrompt, setSelectedPrompt] = useState(null);
@@ -266,6 +267,9 @@ const Prompts = () => {
                   ))}
                   {loading && <TableRowSkeleton columns={4} />}
                 </>
+                {!loading && !prompts.length && (
+                  <TableEmptyRow columns={4} title="Nenhum prompt ainda" hint="Use Adicionar Prompt para criar o primeiro." />
+                )}
               </TableBody>
             </Table>
           </Paper>

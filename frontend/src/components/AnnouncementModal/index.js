@@ -306,7 +306,6 @@ const AnnouncementModal = ({ open, onClose, announcementId, reload }) => {
                 )}
                 <Button
                   onClick={handleClose}
-                  color="secondary"
                   disabled={isSubmitting}
                   variant="outlined"
                 >

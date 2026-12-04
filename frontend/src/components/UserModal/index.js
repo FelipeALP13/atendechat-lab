@@ -1173,7 +1173,6 @@ const UserModal = ({ open, onClose, userId }) => {
               <DialogActions>
                 <Button
                   onClick={handleClose}
-                  color="secondary"
                   disabled={isSubmitting}
                   variant="outlined"
                 >

@@ -140,7 +140,7 @@ const FlowBuilderRandomizerModal = ({
             </Stack>
           </DialogContent>
           <DialogActions>
-            <Button onClick={handleClose} color="secondary" variant="outlined">
+            <Button onClick={handleClose} variant="outlined">
               {i18n.t("contactModal.buttons.cancel")}
             </Button>
             <Button

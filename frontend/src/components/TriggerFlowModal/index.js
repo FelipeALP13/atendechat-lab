@@ -244,7 +244,6 @@ const TriggerFlowModal = ({
       <DialogActions>
         <Button 
           onClick={handleClose} 
-          color="secondary"
           disabled={loading}
         >
           {i18n.t("triggerFlowModal.cancel")}

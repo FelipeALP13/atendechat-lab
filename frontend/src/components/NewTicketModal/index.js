@@ -412,7 +412,6 @@ const NewTicketModal = ({ modalOpen, onClose, initialContact }) => {
         <DialogActions>
           <Button
             onClick={handleClose}
-            color="secondary"
             disabled={loading}
             variant="outlined"
           >

@@ -16,6 +16,7 @@ import * as XLSX from "xlsx";
 
 import api from "../../services/api";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 
 import { i18n } from "../../translate/i18n";
 import MainHeader from "../../components/MainHeader";
@@ -78,7 +79,7 @@ const useStyles = makeStyles((theme) => ({
   mainPaper: {
     flex: 1,
     marginTop: 40,
-    borderRadius: 20,
+    borderRadius: 12,
     border: "0px !important",
     marginBottom: 40,
     overflow: "hidden",
@@ -838,6 +839,9 @@ const Reports = () => {
                 </TableRow>
               ))}
               {loading && <TableRowSkeleton avatar columns={3} />}
+              {!loading && !tickets.length && (
+                <TableEmptyRow columns={16} title="Nenhum atendimento para mostrar" hint="Ajuste os filtros e clique em Aplicar Filtro." />
+              )}
             </>
           </TableBody>
         </Table>

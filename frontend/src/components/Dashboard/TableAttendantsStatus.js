@@ -1,102 +1,134 @@
 import React from "react";
 
-import Paper from "@material-ui/core/Paper";
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableContainer from '@material-ui/core/TableContainer';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
-import Tooltip from '@material-ui/core/Tooltip';
+import Avatar from "@material-ui/core/Avatar";
+import Table from "@material-ui/core/Table";
+import TableBody from "@material-ui/core/TableBody";
+import TableCell from "@material-ui/core/TableCell";
+import TableContainer from "@material-ui/core/TableContainer";
+import TableHead from "@material-ui/core/TableHead";
+import TableRow from "@material-ui/core/TableRow";
 import Skeleton from "@material-ui/lab/Skeleton";
-
+import Rating from "@material-ui/lab/Rating";
 import { makeStyles } from "@material-ui/core/styles";
-import { green, grey } from '@material-ui/core/colors';
 
-import CheckCircleIcon from '@material-ui/icons/CheckCircle';
-import ErrorIcon from '@material-ui/icons/Error';
-import moment from 'moment';
+import CheckCircleIcon from "@material-ui/icons/CheckCircle";
+import RemoveCircleOutlineIcon from "@material-ui/icons/RemoveCircleOutline";
 
-import Rating from '@material-ui/lab/Rating';
 import { i18n } from "../../translate/i18n";
+import { avatarGradient, initialsOf } from "../../utils/avatar";
+import { formatDuration } from "../../utils/formatDuration";
 
-const useStyles = makeStyles(theme => ({
+const useStyles = makeStyles((theme) => ({
+    table: {
+        minWidth: 720,
+        "& td, & th": { whiteSpace: "nowrap" },
+        "& tbody tr:hover": {
+            backgroundColor: theme.mode === "dark" ? "rgba(255,255,255,.03)" : "#faf9fd",
+        },
+        "& tbody tr:last-child td": { borderBottom: 0 },
+    },
+    person: {
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        fontWeight: 650,
+    },
+    avatar: {
+        width: 32,
+        height: 32,
+        borderRadius: 10,
+        fontSize: 12,
+        fontWeight: 800,
+        color: "#fff",
+    },
+    status: {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 4,
+        height: 24,
+        padding: "0 8px",
+        borderRadius: 7,
+        fontSize: 12,
+        fontWeight: 700,
+        "& .MuiSvgIcon-root": { fontSize: 14 },
+    },
     on: {
-        color: green[600],
-        fontSize: '20px'
+        color: theme.mode === "dark" ? "#5bd4bb" : "#12755a",
+        backgroundColor: theme.mode === "dark" ? "rgba(26,169,129,.16)" : "#e5f7f1",
     },
     off: {
-        color: grey[600],
-        fontSize: '20px'
+        color: theme.palette.text.secondary,
+        backgroundColor: theme.palette.tabHeaderBackground,
     },
-    pointer: {
-        cursor: "pointer"
-    }
+    empty: {
+        padding: "32px 16px",
+        textAlign: "center",
+        fontSize: 13,
+        color: theme.palette.text.secondary,
+    },
 }));
 
 export function RatingBox({ rating }) {
     const ratingTrunc = rating === null ? 0 : Math.trunc(rating);
-    return <Rating
-        defaultValue={ratingTrunc}
-        max={3}
-        readOnly
-    />
+    return <Rating defaultValue={ratingTrunc} max={3} readOnly />;
 }
 
-export default function TableAttendantsStatus(props) {
-    const { loading, attendants } = props
+export default function TableAttendantsStatus({ loading, attendants }) {
     const classes = useStyles();
 
-    function renderList() {
-        return attendants.map((a, k) => (
-            <TableRow key={k}>
-                <TableCell>{a.name}</TableCell>
-                {/* <TableCell align="center" title="1 - Insatisfeito, 2 - Satisfeito, 3 - Muito Satisfeito" className={classes.pointer}>
-                    <RatingBox rating={a.rating} />
-                </TableCell> */}
-                <TableCell align="center">{a.rating}</TableCell>
-                <TableCell align="center">{a.countRating}</TableCell>
-                <TableCell align="center">{a.tickets}</TableCell>
-                <TableCell align="center">{formatTime(a.avgWaitTime, 2)}</TableCell>
-                <TableCell align="center">{formatTime(a.avgSupportTime, 2)}</TableCell>
-                <TableCell align="center">
-                    {a.online ?
-                        <Tooltip title="Online">
-                            <CheckCircleIcon className={classes.on} />
-                        </Tooltip>
-                        :
-                        <Tooltip title="Offline">
-                            <ErrorIcon className={classes.off} />
-                        </Tooltip>
-                    }
-                </TableCell>
-            </TableRow>
-        ))
+    if (loading) {
+        return <Skeleton variant="rect" height={150} style={{ borderRadius: 10 }} />;
     }
 
-    function formatTime(minutes) {
-        return moment().startOf('day').add(minutes, 'minutes').format('HH[h] mm[m]');
+    if (!attendants.length) {
+        return <div className={classes.empty}>Nenhum atendente encontrado</div>;
     }
 
-    return (!loading ?
-        <TableContainer component={Paper}>
-            <Table>
+    return (
+        <TableContainer>
+            <Table size="small" className={classes.table}>
                 <TableHead>
                     <TableRow>
                         <TableCell>{i18n.t("dashboard.users.name")}</TableCell>
-                        <TableCell align="center">{i18n.t("dashboard.assessments.score")}</TableCell>
-                        <TableCell align="center">{i18n.t("dashboard.assessments.ratedCalls")}</TableCell>
-                        <TableCell align="center">{i18n.t("dashboard.assessments.totalCalls")}</TableCell>
-                        <TableCell align="center">{i18n.t("dashboard.cards.averageWaitingTime")}</TableCell>
-                        <TableCell align="center">{i18n.t("dashboard.cards.averageServiceTime")}</TableCell>
-                        <TableCell align="center">{i18n.t("dashboard.cards.status")}</TableCell>
+                        <TableCell align="right">{i18n.t("dashboard.assessments.score")}</TableCell>
+                        <TableCell align="right">{i18n.t("dashboard.assessments.ratedCalls")}</TableCell>
+                        <TableCell align="right">{i18n.t("dashboard.assessments.totalCalls")}</TableCell>
+                        <TableCell align="right">{i18n.t("dashboard.cards.averageWaitingTime")}</TableCell>
+                        <TableCell align="right">{i18n.t("dashboard.cards.averageServiceTime")}</TableCell>
+                        <TableCell>{i18n.t("dashboard.cards.status")}</TableCell>
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {renderList()}
+                    {attendants.map((a, k) => (
+                        <TableRow key={a.id || k}>
+                            <TableCell>
+                                <span className={classes.person}>
+                                    <Avatar className={classes.avatar} style={{ background: avatarGradient(a.name) }}>
+                                        {initialsOf(a.name)}
+                                    </Avatar>
+                                    {a.name}
+                                </span>
+                            </TableCell>
+                            <TableCell align="right">{a.rating}</TableCell>
+                            <TableCell align="right">{a.countRating}</TableCell>
+                            <TableCell align="right">{a.tickets}</TableCell>
+                            <TableCell align="right">{formatDuration(a.avgWaitTime)}</TableCell>
+                            <TableCell align="right">{formatDuration(a.avgSupportTime)}</TableCell>
+                            <TableCell>
+                                {a.online ? (
+                                    <span className={`${classes.status} ${classes.on}`}>
+                                        <CheckCircleIcon /> Online
+                                    </span>
+                                ) : (
+                                    <span className={`${classes.status} ${classes.off}`}>
+                                        <RemoveCircleOutlineIcon /> Offline
+                                    </span>
+                                )}
+                            </TableCell>
+                        </TableRow>
+                    ))}
                 </TableBody>
             </Table>
         </TableContainer>
-        : <Skeleton variant="rect" height={150} />
-    )
+    );
 }

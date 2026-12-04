@@ -1091,7 +1091,6 @@ const WhatsAppModal = ({ open, onClose, whatsAppId }) => {
               <DialogActions>
                 <Button
                   onClick={handleClose}
-                  color="secondary"
                   disabled={isSubmitting}
                   variant="outlined"
                 >

@@ -15,7 +15,8 @@ const useStyles = makeStyles((theme)=> ({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-    margin: '2rem'
+    padding: theme.spacing(3),
+    [theme.breakpoints.down('xs')]: { padding: theme.spacing(1.5) }
   },
   inputContainer: {
     display: 'flex',
@@ -30,8 +31,9 @@ const useStyles = makeStyles((theme)=> ({
     width: '100%',
     height: '100%',
     marginTop: '1rem',
-    backgroundColor: theme.palette.background.primary,
-    borderRadius: '5px',
+    backgroundColor: theme.palette.background.paper,
+    border: `1px solid ${theme.palette.divider}`,
+    borderRadius: 12,
   },
   list: {
     marginBottom: '5px',
@@ -95,6 +97,10 @@ const ToDoList = () => {
 
   return (
     <div className={classes.root}>
+      <div style={{ width: "100%", marginBottom: 16 }}>
+        <h2 style={{ margin: 0, color: "var(--ink)" }}>Tarefas</h2>
+        <span style={{ color: "var(--muted)", fontSize: 13 }}>Guardadas só neste navegador.</span>
+      </div>
       <div className={classes.inputContainer}>
         <TextField
           className={classes.input}
@@ -108,15 +114,18 @@ const ToDoList = () => {
         </Button>
       </div>
       <div className={classes.listContainer}>
+        {!tasks.length && (
+          <p style={{ textAlign: "center", color: "var(--muted)", padding: 24 }}>Nenhuma tarefa ainda.</p>
+        )}
         <List>
           {tasks.map((task, index) => (
             <ListItem key={index} className={classes.list}>
-              <ListItemText primary={task.text} secondary={task.updatedAt.toLocaleString()} />
+              <ListItemText primary={task.text} secondary={new Date(task.updatedAt).toLocaleString("pt-BR")} />
               <ListItemSecondaryAction>
-                <IconButton onClick={() => handleEditTask(index)}>
+                <IconButton aria-label="Editar tarefa" onClick={() => handleEditTask(index)}>
                   <EditIcon />
                 </IconButton>
-                <IconButton onClick={() => handleDeleteTask(index)}>
+                <IconButton aria-label="Excluir tarefa" onClick={() => handleDeleteTask(index)}>
                   <DeleteIcon />
                 </IconButton>
               </ListItemSecondaryAction>

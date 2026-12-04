@@ -334,7 +334,6 @@ const PromptModal = ({ open, onClose, promptId }) => {
                             <DialogActions>
                                 <Button
                                     onClick={handleClose}
-                                    color="secondary"
                                     disabled={isSubmitting}
                                     variant="outlined"
                                 >

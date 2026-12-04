@@ -200,6 +200,11 @@ const RelatorioVendas = () => {
             </Grid>
           </Grid>
         </Paper>
+        {!loading && (
+          <Typography color="textSecondary" align="center" style={{ padding: 48 }}>
+            Escolha o período e clique em Gerar Relatório.
+          </Typography>
+        )}
       </div>
     );
   }

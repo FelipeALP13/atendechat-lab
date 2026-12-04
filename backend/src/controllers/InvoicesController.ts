@@ -2,6 +2,7 @@ import * as Yup from "yup";
 import { Request, Response } from "express";
 import AppError from "../errors/AppError";
 import Invoices from "../models/Invoices";
+import User from "../models/User";
 
 import FindAllInvoiceService from "../services/InvoicesService/FindAllInvoiceService";
 import ListInvoicesServices from "../services/InvoicesService/ListInvoicesServices";
@@ -53,9 +54,15 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
 };
 
 export const show = async (req: Request, res: Response): Promise<Response> => {
-  const { id } = req.params;
+  const { Invoiceid, id } = req.params;
 
-  const invoice = await ShowInvoceService(id);
+  const invoice = await ShowInvoceService(Invoiceid || id);
+
+  // Sem req.user é a API da plataforma (token próprio), que enxerga todas.
+  if (req.user && invoice.companyId !== req.user.companyId) {
+    const requester = await User.findByPk(req.user.id);
+    if (!requester?.super) throw new AppError("ERR_NO_INVOICE_FOUND", 404);
+  }
 
   return res.status(200).json(invoice);
 };

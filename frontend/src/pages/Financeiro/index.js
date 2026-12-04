@@ -254,14 +254,14 @@ const Invoices = () => {
                   <TableCell align="center">{renderUseExternalApi(invoices.useExternalApi)}</TableCell> */}
 
                   <TableCell style={{ fontWeight: 'bold' }} align="center">{invoices.value.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' })}</TableCell>
-                  <TableCell align="center">{moment(invoices.dueDate).format("DD/MM/YYYY")}</TableCell>
+                  <TableCell align="center">{invoices.dueDate && moment(invoices.dueDate).isValid() ? moment(invoices.dueDate).format("DD/MM/YYYY") : "—"}</TableCell>
                   <TableCell style={{ fontWeight: 'bold' }} align="center">{rowStatus(invoices)}</TableCell>
                   <TableCell align="center">
                     {rowStatus(invoices) !== "Pago" ?
                       <Button
                         size="small"
                         variant="outlined"
-                        color="secondary"
+                        color="primary"
                         onClick={() => handleOpenContactModal(invoices)}
                       >
                         PAGAR

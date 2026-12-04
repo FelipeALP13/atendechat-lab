@@ -31,6 +31,7 @@ import Title from "../../components/Title";
 import api from "../../services/api";
 import { i18n } from "../../translate/i18n";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import FileModal from "../../components/FileModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import toastError from "../../errors/toastError";
@@ -98,7 +99,7 @@ const FileLists = () => {
     const { user, socket } = useContext(AuthContext);
 
 
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [pageNumber, setPageNumber] = useState(1);
     const [hasMore, setHasMore] = useState(false);
     const [selectedFileList, setSelectedFileList] = useState(null);
@@ -286,6 +287,9 @@ const FileLists = () => {
                                     ))}
                                     {loading && <TableRowSkeleton columns={4} />}
                                 </>
+                              {!loading && !files.length && (
+                                <TableEmptyRow columns={2} title="Nenhum arquivo ainda" />
+                              )}
                             </TableBody>
                         </Table>
                     </Paper>

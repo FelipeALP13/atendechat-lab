@@ -4,8 +4,48 @@ import React, { useEffect, useRef, useState } from "react";
 import { isArray, isString } from "lodash";
 import toastError from "../../errors/toastError";
 import api from "../../services/api";
+import { makeStyles } from "@material-ui/core/styles";
+import { softChip } from "../../utils/avatar";
+
+const useStyles = makeStyles((theme) => ({
+    bar: {
+        padding: "6px 20px",
+        background: theme.palette.background.paper,
+        borderBottom: `1px solid ${theme.palette.divider}`,
+        "& .MuiOutlinedInput-root": {
+            padding: "2px 6px !important",
+            background: "transparent",
+            minHeight: 34,
+        },
+        "& .MuiOutlinedInput-notchedOutline": {
+            borderColor: "transparent",
+        },
+        "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
+            borderColor: theme.palette.divider,
+        },
+        "& .MuiAutocomplete-input": {
+            fontSize: 13,
+        },
+    },
+    chip: {
+        height: 22,
+        margin: "2px 4px 2px 0",
+        borderRadius: 6,
+        fontSize: 11,
+        fontWeight: 700,
+        border: "1px solid transparent",
+        "& .MuiChip-deleteIcon": {
+            width: 14,
+            height: 14,
+            color: "inherit",
+            opacity: 0.6,
+            "&:hover": { opacity: 1, color: "inherit" },
+        },
+    },
+}));
 
 export function TagsContainer({ contact }) {
+    const classes = useStyles();
 
     const [tags, setTags] = useState([]);
     const [selecteds, setSelecteds] = useState([]);
@@ -96,7 +136,7 @@ export function TagsContainer({ contact }) {
     }
 
     return (
-        <Paper style={{ padding: 2 }}>
+        <div className={classes.bar}>
             <Autocomplete
                 multiple
                 size="small"
@@ -108,27 +148,16 @@ export function TagsContainer({ contact }) {
                 renderTags={(value, getTagProps) =>
                     value.map((option, index) => (
                         <Chip
-                            variant="outlined"
-                            style={{
-                                backgroundColor: option.color || '#eee',
-                                color: "#FFF",
-                                marginRight: 1,
-                                padding: 1,
-                                fontWeight: 'bold',
-                                paddingLeft: 5,
-                                paddingRight: 5,
-                                borderRadius: 3,
-                                fontSize: "0.8em",
-                                whiteSpace: "nowrap"
-                            }}
                             label={option.name}
                             {...getTagProps({ index })}
                             size="small"
+                            className={classes.chip}
+                            style={softChip(option.color || "#7c7c7c")}
                         />
                     ))
                 }
                 renderInput={(params) => (
-                    <TextField {...params} variant="outlined" placeholder="Tags" />
+                    <TextField {...params} variant="outlined" placeholder={selecteds.length ? "" : "+ Adicionar tag"} />
                 )}
                 PaperComponent={({ children }) => (
                     <Paper
@@ -138,6 +167,6 @@ export function TagsContainer({ contact }) {
                     </Paper>
                 )}
             />
-        </Paper>
+        </div>
     )
 }

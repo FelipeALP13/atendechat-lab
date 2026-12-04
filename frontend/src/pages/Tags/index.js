@@ -32,6 +32,8 @@ import Title from "../../components/Title";
 import api from "../../services/api";
 import { i18n } from "../../translate/i18n";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
+import { softChip } from "../../utils/avatar";
 import TagModal from "../../components/TagModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import toastError from "../../errors/toastError";
@@ -284,14 +286,9 @@ const Tags = () => {
                   <TableCell align="center">{tag.id}</TableCell>
                   <TableCell align="center">
                     <Chip
-                      variant="outlined"
-                      style={{
-                        backgroundColor: tag.color,
-                        textShadow: "1px 1px #000",
-                        color: "white",
-                      }}
                       label={tag.name}
                       size="small"
+                      style={softChip(tag.color)}
                     />
                   </TableCell>
                   <TableCell align="center">
@@ -326,6 +323,9 @@ const Tags = () => {
               {loading && Array.from({ length: 5 }).map((_, idx) => (
                 <TableRowSkeleton key={`skeleton-${idx}`} columns={4} />
               ))}
+              {!loading && tags.length === 0 && (
+                <TableEmptyRow columns={4} title="Nenhuma tag encontrada" hint="Crie tags para segmentar contatos e atendimentos." />
+              )}
             </>
           </TableBody>
         </Table>

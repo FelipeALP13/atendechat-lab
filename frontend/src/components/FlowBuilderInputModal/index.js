@@ -318,7 +318,7 @@ const FlowBuilderInputModal = ({ open, onSave, onUpdate, data, close }) => {
         <DialogActions className={classes.dialogActions}>
           <Button 
             onClick={handleClose} 
-            color="secondary" 
+ 
             variant="outlined"
             className={classes.actionButton}
           >

@@ -28,6 +28,7 @@ import Title from "../../components/Title";
 import api from "../../services/api";
 import { i18n } from "../../translate/i18n";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import ContactListDialog from "../../components/ContactListDialog";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import toastError from "../../errors/toastError";
@@ -94,7 +95,7 @@ const ContactLists = () => {
   const classes = useStyles();
   const history = useHistory();
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [pageNumber, setPageNumber] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [selectedContactList, setSelectedContactList] = useState(null);
@@ -311,6 +312,9 @@ const ContactLists = () => {
               ))}
               {loading && <TableRowSkeleton columns={3} />}
             </>
+            {!loading && !contactLists.length && (
+              <TableEmptyRow columns={3} title="Nenhuma lista de contatos" hint="Crie uma lista para usar nas campanhas." />
+            )}
           </TableBody>
         </Table>
       </Paper>

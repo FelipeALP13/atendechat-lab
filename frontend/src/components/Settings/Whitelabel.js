@@ -145,7 +145,7 @@ const useStyles = makeStyles((theme) => ({
   },
   previewLabel: {
     fontSize: "0.75rem",
-    color: "#666",
+    color: theme.palette.text.secondary,
     marginTop: theme.spacing(0.5),
     fontWeight: 500,
   },
@@ -166,8 +166,8 @@ const useStyles = makeStyles((theme) => ({
   languageItem: {
     display: "flex",
     alignItems: "center",
-    backgroundColor: "#f5f5f5",
-    borderRadius: theme.spacing(0.5),
+    backgroundColor: theme.palette.tabHeaderBackground,
+    borderRadius: theme.spacing(1),
     padding: theme.spacing(0.5, 1),
     minWidth: "120px",
     [theme.breakpoints.down("sm")]: {

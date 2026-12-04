@@ -21,28 +21,25 @@ import api from "../../services/api";
 const packageVersion = require("../../../package.json").version;
 
 const useStyles = makeStyles((theme) => ({
+  // Canto inferior direito, acima do campo de mensagem: não cobre cabeçalho nem filtros.
   banner: {
     position: "fixed",
-    top: 64,
-    left: "50%",
-    transform: "translateX(-50%)",
+    right: 16,
+    bottom: 96,
     zIndex: theme.zIndex.drawer + 2,
-    borderRadius: "8px",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
-    backgroundColor: theme.palette.info.main,
-    color: "white",
-    padding: theme.spacing(1.5, 3),
+    width: 360,
+    maxWidth: "calc(100vw - 32px)",
+    borderRadius: 12,
+    border: `1px solid ${theme.palette.divider}`,
+    boxShadow: "var(--shadow-lg)",
+    backgroundColor: theme.palette.background.paper,
+    color: theme.palette.text.primary,
+    padding: theme.spacing(1.25, 1.5),
     display: "flex",
     alignItems: "center",
-    justifyContent: "space-between",
-    maxWidth: "600px",
-    minWidth: "400px",
-    width: "90%",
-    [theme.breakpoints.down("sm")]: {
-      width: "95%",
-      minWidth: "300px",
-      padding: theme.spacing(1, 2),
-    },
+    flexWrap: "wrap",
+    gap: theme.spacing(0.5),
+    "& $iconContainer": { color: theme.palette.primary.main },
   },
   pulseIcon: {
     animation: "$pulse 2s infinite",
@@ -121,7 +118,7 @@ const VersionControl = () => {
       {/* Banner de Atualização Centralizado */}
       <Fade in={showBanner && !isUpdating}>
         <Paper className={classes.banner} elevation={4}>
-          <Box display="flex" alignItems="center" flex={1}>
+          <Box display="flex" alignItems="center" flex="1 1 220px">
             <div className={classes.iconContainer}>
               <InfoIcon />
             </div>
@@ -130,8 +127,8 @@ const VersionControl = () => {
               {" Clique em atualizar para obter as últimas melhorias."}
             </Typography>
           </Box>
-          <Box display="flex" gap={1} alignItems="center" ml={2}>
-            {isUpdating && <CircularProgress size={20} style={{ color: "white" }} />}
+          <Box display="flex" gap={1} alignItems="center" ml="auto">
+            {isUpdating && <CircularProgress size={20} />}
             <Button
               size="small"
               onClick={handleUpdate}
@@ -145,7 +142,7 @@ const VersionControl = () => {
               <IconButton
                 size="small"
                 onClick={() => setShowBanner(false)}
-                style={{ color: "white" }}
+                aria-label="Fechar aviso de nova versão"
               >
                 <CloseIcon fontSize="small" />
               </IconButton>

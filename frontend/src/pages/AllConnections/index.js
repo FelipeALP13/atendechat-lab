@@ -83,8 +83,7 @@ const useStyles = makeStyles((theme) => ({
     color: green[500],
   },
   TableHead: {
-    backgroundColor: theme.palette.barraSuperior, //"#3d3d3d",
-    color: "textSecondary",
+    "& td": { fontWeight: 700 },
     borderRadius: "5px",
   },
 }));
@@ -529,7 +528,6 @@ const AllConnections = () => {
               style={{
                 overflowY: "auto",
                 padding: "20px",
-                backgroundColor: "rgb(244 244 244 / 53%)",
                 borderRadius: "5px",
                 height: "93%",
               }}
@@ -537,21 +535,21 @@ const AllConnections = () => {
               <Paper>
                 <Table size="small">
                   <TableHead className={classes.TableHead}>
-                    <TableRow style={{ color: "#fff" }}>
-                      <TableCell style={{ color: "#fff" }} align="center">
+                    <TableRow>
+                      <TableCell align="center">
                         {i18n.t("connections.client")}
                       </TableCell>
-                      <TableCell style={{ color: "#fff" }} align="center">
+                      <TableCell align="center">
                         {i18n.t("connections.connectedConnections")}
                       </TableCell>
-                      <TableCell style={{ color: "#fff" }} align="center">
+                      <TableCell align="center">
                         {i18n.t("connections.disconnectedConnections")}
                       </TableCell>
-                      <TableCell style={{ color: "#fff" }} align="center">
+                      <TableCell align="center">
                         {i18n.t("connections.totalConnections")}
                       </TableCell>
                       {user.profile === "admin" && (
-                        <TableCell style={{ color: "#fff" }} align="center">
+                        <TableCell align="center">
                           {i18n.t("connections.table.actions")}
                         </TableCell>
                       )}
@@ -612,27 +610,27 @@ const AllConnections = () => {
                             </TableRow>
                           ))}
                         <TableRow className={classes.TableHead}>
-                          <TableCell style={{ color: "#fff" }} align="center">
+                          <TableCell align="center">
                             {i18n.t("connections.total")}
                           </TableCell>
-                          <TableCell style={{ color: "#fff" }} align="center">
+                          <TableCell align="center">
                             {whats?.length &&
                               whats.filter(
                                 (item) => item?.status === "CONNECTED"
                               ).length}
                           </TableCell>
-                          <TableCell style={{ color: "#fff" }} align="center">
+                          <TableCell align="center">
                             {whats?.length &&
                               whats.filter(
                                 (item) => item?.status !== "CONNECTED"
                               ).length}
                           </TableCell>
-                          <TableCell style={{ color: "#fff" }} align="center">
+                          <TableCell align="center">
                             {whats?.length && whats.length}
                           </TableCell>
                           {user.profile === "admin" && (
                             <TableCell
-                              style={{ color: "#fff" }}
+                             
                               align="center"
                             ></TableCell>
                           )}

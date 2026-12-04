@@ -25,6 +25,7 @@ import Title from "../../components/Title";
 import api from "../../services/api";
 import { i18n } from "../../translate/i18n";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import AnnouncementModal from "../../components/AnnouncementModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import toastError from "../../errors/toastError";
@@ -101,7 +102,7 @@ const Announcements = () => {
   const { user, socket } = useContext(AuthContext);
 
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [pageNumber, setPageNumber] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
@@ -354,6 +355,9 @@ const Announcements = () => {
               ))}
               {loading && <TableRowSkeleton columns={5} />}
             </>
+            {!loading && !announcements.length && (
+              <TableEmptyRow columns={5} title="Nenhum informativo ainda" />
+            )}
           </TableBody>
         </Table>
       </Paper>

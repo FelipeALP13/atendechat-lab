@@ -64,6 +64,10 @@ import CallHistory from "../models/CallHistory";
 import CompanyKanbanConfig from "../models/CompanyKanbanConfig";
 import MessageApi from "../models/MessageApi";
 import N1Agent from "../models/N1Agent";
+import FunnelStage from "../models/FunnelStage";
+import Deal from "../models/Deal";
+import DealHistory from "../models/DealHistory";
+import Proposal from "../models/Proposal";
 
 // eslint-disable-next-line
 const dbConfig = require("../config/database");
@@ -135,7 +139,11 @@ const models = [
   CallHistory,
   CompanyKanbanConfig,
   MessageApi,
-  N1Agent
+  N1Agent,
+  FunnelStage,
+  Deal,
+  DealHistory,
+  Proposal
 ];
 
 sequelize.addModels(models);

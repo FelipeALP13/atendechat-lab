@@ -669,7 +669,6 @@ const FlowBuilderGeminiModal = ({ open, onSave, data, onUpdate, close }) => {
               <DialogActions>
                 <Button
                   onClick={handleClose}
-                  color="secondary"
                   variant="outlined"
                   disabled={isSubmitting}
                 >

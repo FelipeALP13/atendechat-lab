@@ -224,7 +224,6 @@ const TransferTicketModalCustom = ({ modalOpen, onClose, ticketid, ticket }) => 
       <DialogActions>
         <Button
           onClick={handleClose}
-          color="secondary"
           disabled={loading}
           variant="outlined"
         >

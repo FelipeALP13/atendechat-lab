@@ -53,7 +53,7 @@ const useStyles = makeStyles((theme) => ({
     captionInput: {
         padding: theme.spacing(2),
         '& .MuiOutlinedInput-root': {
-            borderRadius: 20,
+            borderRadius: 12,
             backgroundColor: theme.palette.background.paper,
         },
         '& .MuiOutlinedInput-input': {

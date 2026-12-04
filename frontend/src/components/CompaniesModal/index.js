@@ -249,7 +249,6 @@ const CompanyModal = ({ open, onClose, companyId }) => {
 							<DialogActions>
 								<Button
 									onClick={handleClose}
-									color="secondary"
 									disabled={isSubmitting}
 									variant="outlined"
 								>

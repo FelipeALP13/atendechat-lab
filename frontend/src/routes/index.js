@@ -46,6 +46,9 @@ import QueueIntegration from "../pages/QueueIntegration";
 import Files from "../pages/Files/";
 import ToDoList from "../pages/ToDoList/";
 import Kanban from "../pages/Kanban";
+import Funnel from "../pages/Funnel";
+import Proposals from "../pages/Proposals";
+import Automations from "../pages/Automations";
 import TagsKanban from "../pages/TagsKanban";
 import BirthdaySettingsPage from "../pages/BirthdaySettings";
 import CallHistoricals from "../pages/CallHistoricals";
@@ -210,6 +213,9 @@ const RoutesContent = () => {
                   isPrivate
                 />
                 <Route exact path="/Kanban" component={Kanban} isPrivate />
+                <Route exact path="/funil" component={Funnel} isPrivate />
+                <Route exact path="/propostas" component={Proposals} isPrivate />
+                <Route exact path="/automacoes" component={Automations} isPrivate />
                 <Route
                   exact
                   path="/TagsKanban"

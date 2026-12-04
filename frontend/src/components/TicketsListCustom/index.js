@@ -18,16 +18,19 @@ const useStyles = makeStyles((theme) => ({
         height: "100%",
         flexDirection: "column",
         overflow: "hidden",
-        borderTopRightRadius: 0,
-        borderBottomRightRadius: 0,
+        borderRadius: 0,
+        border: 0,
+        boxShadow: "none",
+        background: "transparent",
     },
 
     ticketsList: {
         flex: 1,
         maxHeight: "100%",
-        overflowY: "scroll",
-        ...theme.scrollbarStyles,
-        borderTop: "2px solid rgba(0, 0, 0, 0.12)",
+        overflowY: "auto",
+        ...theme.scrollbarStylesSoft,
+        background: "transparent",
+        padding: "6px 0 12px",
     },
 
     ticketsListHeader: {
@@ -49,22 +52,25 @@ const useStyles = makeStyles((theme) => ({
 
     noTicketsText: {
         textAlign: "center",
-        color: "rgb(104, 121, 146)",
-        fontSize: "14px",
-        lineHeight: "1.4",
+        color: theme.palette.text.secondary,
+        fontSize: "13px",
+        lineHeight: "1.5",
+        maxWidth: 240,
+        margin: "6px 0 0",
     },
 
     noTicketsTitle: {
         textAlign: "center",
-        fontSize: "16px",
-        fontWeight: "600",
+        fontSize: "15px",
+        fontWeight: "700",
         margin: "0px",
+        color: theme.palette.text.primary,
     },
 
     noTicketsDiv: {
         display: "flex",
         // height: "190px",
-        margin: 40,
+        margin: "48px 24px",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",

@@ -15,9 +15,8 @@ import { green, grey } from "@material-ui/core/colors";
 import { i18n } from "../../translate/i18n";
 
 import api from "../../services/api";
-import ButtonWithSpinner from "../ButtonWithSpinner";
 import MarkdownWrapper from "../MarkdownWrapper";
-import { List, Tooltip } from "@material-ui/core";
+import { IconButton, Tooltip } from "@material-ui/core";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import { TicketsContext } from "../../context/Tickets/TicketsContext";
 import toastError from "../../errors/toastError";
@@ -38,12 +37,7 @@ import useCompanySettings from "../../hooks/useSettings/companySettings";
 import NewTicketModal from "../NewTicketModal";
 import {
   Avatar,
-  Badge,
-  ListItemAvatar,
   ListItem,
-  ListItemSecondaryAction,
-  ListItemText,
-  Typography,
   Dialog,
   DialogTitle,
   DialogActions,
@@ -51,13 +45,221 @@ import {
   DialogContent,
 } from "@material-ui/core";
 
+import { avatarGradient, initialsOf, softChip } from "../../utils/avatar";
+import { AwaitingContext, waitingFor } from "../../hooks/useAwaiting";
+
+// A partir daqui o aviso de espera fica vermelho.
+const URGENT_AFTER_MS = 15 * 60 * 1000;
+
 const useStyles = makeStyles((theme) => ({
   ticket: {
     position: "relative",
+    alignItems: "flex-start",
+    margin: "8px 10px",
+    width: "auto",
+    padding: "10px 12px",
+    gap: 12,
+    borderRadius: 18,
+    border: `1px solid ${theme.palette.divider}`,
+    background: theme.palette.background.paper,
+    transition: "transform .18s var(--ease-out), box-shadow .18s ease, border-color .18s ease",
+    "&:hover": {
+    backgroundColor: theme.palette.background.paper,
+    borderColor: `${theme.palette.primary.main}80`,
+    transform: "translateY(-2px)",
+    boxShadow: "0 16px 30px -18px rgba(30,32,70,.55)",
+    },
+    "&:hover $actions, &.Mui-selected $actions, &:focus-within $actions": {
+    opacity: 1,
+    pointerEvents: "auto",
+    },
+    "&.Mui-selected, &.Mui-selected:hover": {
+    borderColor: theme.palette.primary.main,
+    backgroundColor: `${theme.palette.primary.main}1c`,
+    boxShadow: `0 16px 30px -16px ${theme.palette.primary.main}`,
+    },
+    "@media (max-height: 760px)": { margin: "5px 8px", padding: "7px 10px", gap: 10 },
   },
 
   pendingTicket: {
     cursor: "unset",
+  },
+
+  waitChip: {
+    backgroundColor: "var(--surface-2)",
+    color: theme.palette.text.secondary,
+  },
+  waitLate: {
+    backgroundColor: "var(--danger-soft)",
+    color: "var(--danger)",
+  },
+  avatarWrap: {
+    position: "relative",
+    flexShrink: 0,
+  },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    fontSize: 14,
+    fontWeight: 800,
+    color: "#fff",
+    cursor: "pointer",
+    "@media (max-height: 760px)": { width: 36, height: 36, fontSize: 12 },
+  },
+  channelBadge: {
+    position: "absolute",
+    right: -4,
+    bottom: -4,
+    width: 20,
+    height: 20,
+    borderRadius: "50%",
+    display: "grid",
+    placeItems: "center",
+    background: theme.palette.background.paper,
+    boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
+    "& svg": { width: 16, height: 16 },
+  },
+
+  main: {
+    flex: 1,
+    minWidth: 0,
+    display: "flex",
+    flexDirection: "column",
+    gap: 3,
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    minWidth: 0,
+  },
+  name: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 14,
+    fontWeight: 650,
+    color: theme.palette.text.primary,
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    display: "flex",
+    alignItems: "center",
+    gap: 4,
+  },
+  time: {
+    flexShrink: 0,
+    fontSize: 11,
+    color: theme.palette.text.secondary,
+  },
+  timeUnread: {
+    color: theme.palette.primary.main,
+    fontWeight: 700,
+  },
+  preview: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 13,
+    color: theme.palette.text.secondary,
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    "& p, & span": { margin: 0, display: "inline" },
+  },
+  previewUnread: {
+    color: theme.palette.text.primary,
+    fontWeight: 600,
+  },
+  unread: {
+    flexShrink: 0,
+    minWidth: 20,
+    height: 20,
+    padding: "0 6px",
+    borderRadius: 10,
+    display: "grid",
+    placeItems: "center",
+    fontSize: 11,
+    fontWeight: 800,
+    color: "#fff",
+    background: theme.palette.primary.main,
+  },
+  chips: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 3,
+    minHeight: 20,
+  },
+  chip: {
+    display: "inline-flex",
+    alignItems: "center",
+    height: 19,
+    padding: "0 7px",
+    borderRadius: 6,
+    border: "1px solid transparent",
+    fontSize: 10,
+    fontWeight: 700,
+    letterSpacing: ".01em",
+    whiteSpace: "nowrap",
+    maxWidth: 140,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  },
+  chipUser: {
+    backgroundColor: theme.mode === "dark" ? "rgba(255,255,255,.08)" : "#eef0f4",
+    color: theme.palette.text.secondary,
+  },
+  tagsRow: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: 4,
+    "& > *": { margin: "0 !important" },
+  },
+
+  actions: {
+    position: "absolute",
+    right: 10,
+    bottom: 9,
+    display: "flex",
+    gap: 2,
+    padding: 2,
+    borderRadius: 8,
+    background: theme.palette.background.paper,
+    border: "1px solid var(--line)",
+    opacity: 0,
+    pointerEvents: "none",
+    transition: "opacity .15s ease",
+    "&:empty": { display: "none" },
+    [theme.breakpoints.down("sm")]: {
+      opacity: 1,
+      pointerEvents: "auto",
+    },
+  },
+  actionBtn: {
+    padding: 5,
+    borderRadius: 6,
+    color: theme.palette.text.secondary,
+    "& .MuiSvgIcon-root": { fontSize: 18 },
+  },
+  actionAccept: { "&:hover": { color: "var(--success)" } },
+  actionTransfer: { "&:hover": { color: theme.palette.primary.main } },
+  actionClose: { "&:hover": { color: "var(--danger)" } },
+  acceptPill: {
+    marginLeft: "auto",
+    flexShrink: 0,
+    height: 24,
+    padding: "0 10px",
+    borderRadius: 6,
+    border: 0,
+    cursor: "pointer",
+    fontFamily: "inherit",
+    fontSize: 11,
+    fontWeight: 800,
+    color: "#fff",
+    background: "var(--success)",
+    "&:hover": { filter: "brightness(1.06)" },
+    "&:disabled": { opacity: 0.6, cursor: "default" },
   },
   queueTag: {
     background: "#FCFCFC",
@@ -233,6 +435,7 @@ const useStyles = makeStyles((theme) => ({
 
 const TicketListItemCustom = ({ setTabOpen, ticket }) => {
   const classes = useStyles();
+  const waiting = useContext(AwaitingContext).find((item) => item.id === ticket.id);
   const theme = useTheme();
   const history = useHistory();
   const [loading, setLoading] = useState(false);
@@ -552,6 +755,9 @@ const TicketListItemCustom = ({ setTabOpen, ticket }) => {
     );
   };
 
+  const waitingLabel = waiting ? waitingFor(waiting.since) : "";
+  const urgent = waiting && Date.now() - new Date(waiting.since).getTime() >= URGENT_AFTER_MS;
+
   return (
     <React.Fragment key={ticket.id}>
       {openAlert && (
@@ -589,7 +795,6 @@ const TicketListItemCustom = ({ setTabOpen, ticket }) => {
         button
         dense
         onClick={(e) => {
-          console.log("e", e);
           const isCheckboxClicked =
             (e.target.tagName.toLowerCase() === "input" &&
               e.target.type === "checkbox") ||
@@ -607,391 +812,217 @@ const TicketListItemCustom = ({ setTabOpen, ticket }) => {
           [classes.pendingTicket]: ticket.status === "pending",
         })}
       >
-        <ListItemAvatar style={{ marginLeft: "-15px" }}>
+        <div className={classes.avatarWrap}>
           <Avatar
-            style={{
-              width: "50px",
-              height: "50px",
-              borderRadius: "50%",
-            }}
-            src={`${ticket?.contact?.urlPicture}`}
-            className={classes.clickableAvatar}
+            src={ticket?.contact?.urlPicture || undefined}
+            alt={ticket?.contact?.name}
+            className={classes.avatar}
+            style={{ background: avatarGradient(ticket?.contact?.name) }}
             onClick={handleImageClick}
-          />
-        </ListItemAvatar>
-        <ListItemText
-          disableTypography
-          primary={
-            <span className={classes.contactNameWrapper}>
-              <Typography
-                noWrap
-                component="span"
-                variant="body2"
-              >
-                {ticket.isGroup && ticket.channel === "whatsapp" && (
-                  <GroupIcon
-                    fontSize="small"
-                    style={{
-                      color: grey[700],
-                      marginBottom: "-1px",
-                      marginLeft: "5px",
-                    }}
-                  />
-                )}{" "}
-                &nbsp;
-                {ticket.channel && (
-                  <ConnectionIcon
-                    width="20"
-                    height="20"
-                    className={classes.connectionIcon}
-                    connectionType={ticket.channel}
-                  />
-                )}{" "}
-                &nbsp;
-                {truncate(ticket.contact?.name, 60)}
-              </Typography>
+          >
+            {ticket.isGroup ? <GroupIcon /> : initialsOf(ticket?.contact?.name)}
+          </Avatar>
+          {ticket.channel && (
+            <span className={classes.channelBadge}>
+              <ConnectionIcon width="16" height="16" connectionType={ticket.channel} />
             </span>
-          }
-          secondary={
-            <span className={classes.contactNameWrapper}>
-              <Typography
-                className={
-                  Number(ticket.unreadMessages) > 0
-                    ? classes.contactLastMessageUnread
-                    : classes.contactLastMessage
-                }
-                noWrap
-                component="span"
-                variant="body2"
-              >
-                {renderLastMessage()}
-                <span className={classes.secondaryContentSecond}>
-                  {ticket?.whatsapp ? (
-                    <Badge
-                      className={classes.connectionTag}
-                      style={{
-                        backgroundColor:
-                          ticket.channel === "whatsapp"
-                            ? ticket.whatsapp?.color || "#25D366"
-                            : ticket.channel === "facebook"
-                            ? "#4267B2"
-                            : "#E1306C",
-                      }}
-                    >
-                      {ticket.whatsapp?.name.toUpperCase()}
-                    </Badge>
-                  ) : (
-                    <br></br>
-                  )}
-                  {
-                    <Badge
-                      style={{
-                        backgroundColor: ticket.queue?.color || "#7c7c7c",
-                      }}
-                      className={classes.connectionTag}
-                    >
-                      {ticket.queueId
-                        ? ticket.queue?.name.toUpperCase()
-                        : ticket.status === "lgpd"
-                        ? "LGPD"
-                        : `${i18n.t("momentsUser.noqueue")}`}
-                    </Badge>
-                  }
-                  {ticket?.user && (
-                    <Badge
-                      style={{ backgroundColor: "#000000" }}
-                      className={classes.connectionTag}
-                    >
-                      {ticket.user?.name.toUpperCase()}
-                    </Badge>
-                  )}
-                  {/* Agente N1: atendendo agora, ou a conversa chegou dele (com resumo na nota privada). */}
-                  {ticket?.n1Status === "active" && !ticket?.user && (
-                    <Badge style={{ backgroundColor: "#6d39e8" }} className={classes.connectionTag} title="O agente N1 está respondendo esta conversa">
-                      N1 ATENDENDO
-                    </Badge>
-                  )}
-                  {ticket?.n1Status === "handed_off" && (
-                    <Badge style={{ backgroundColor: "#8a6fd6" }} className={classes.connectionTag} title="Transferida pelo agente N1; o resumo está na nota privada da conversa">
-                      VEIO DO N1
-                    </Badge>
-                  )}
-                </span>
-                <span className={classes.secondaryContentSecond}>
-                  {ticket?.contact?.tags?.map((tag) => {
-                    return (
-                      <ContactTag
-                        tag={tag}
-                        key={`ticket-contact-tag-${ticket.id}-${tag.id}`}
-                      />
-                    );
-                  })}
-                </span>
-                <span className={classes.secondaryContentSecond}>
-                  {ticket.tags?.map((tag) => {
-                    return (
-                      <ContactTag
-                        tag={tag}
-                        key={`ticket-contact-tag-${ticket.id}-${tag.id}`}
-                      />
-                    );
-                  })}
-                </span>
-              </Typography>
-
-              <Badge
-                className={classes.newMessagesCount}
-                badgeContent={shouldBlurMessages ? "?" : ticket.unreadMessages}
-                classes={{
-                  badge: classes.badgeStyle,
-                }}
-              />
-            </span>
-          }
-        />
-        <ListItemSecondaryAction>
-          {ticket.lastMessage && (
-            <>
-              <Typography
-                className={
-                  Number(ticket.unreadMessages) > 0
-                    ? classes.lastMessageTimeUnread
-                    : classes.lastMessageTime
-                }
-                component="span"
-                variant="body2"
-              >
-                {isSameDay(parseISO(ticket.updatedAt), new Date()) ? (
-                  <>{format(parseISO(ticket.updatedAt), "HH:mm")}</>
-                ) : (
-                  <>{format(parseISO(ticket.updatedAt), "dd/MM/yyyy")}</>
-                )}
-              </Typography>
-
-              <br />
-            </>
           )}
-        </ListItemSecondaryAction>
-        <ListItemSecondaryAction>
-          {/* Para tickets com status chatbot, mostrar apenas o ícone de spy */}
+        </div>
+
+        <div className={classes.main}>
+          <div className={classes.row}>
+            <span className={classes.name} title={ticket.contact?.name}>
+              {ticket.contact?.name || "(sem contato)"}
+            </span>
+            {ticket.lastMessage && ticket.updatedAt && (
+              <span
+                className={clsx(classes.time, {
+                  [classes.timeUnread]: Number(ticket.unreadMessages) > 0,
+                })}
+              >
+                {isSameDay(parseISO(ticket.updatedAt), new Date())
+                  ? format(parseISO(ticket.updatedAt), "HH:mm")
+                  : format(parseISO(ticket.updatedAt), "dd/MM/yy")}
+              </span>
+            )}
+          </div>
+
+          <div className={classes.row}>
+            <span
+              className={clsx(classes.preview, {
+                [classes.previewUnread]: Number(ticket.unreadMessages) > 0,
+              })}
+            >
+              {renderLastMessage()}
+            </span>
+            {(Number(ticket.unreadMessages) > 0 || shouldBlurMessages) && (
+              <span className={classes.unread}>
+                {shouldBlurMessages ? "?" : ticket.unreadMessages}
+              </span>
+            )}
+          </div>
+
+          <div className={classes.chips}>
+            {waiting && (
+              <span className={clsx(classes.chip, classes.waitChip, urgent && classes.waitLate)}>
+                Sem resposta há {waitingLabel}
+              </span>
+            )}
+            {ticket?.whatsapp && (
+              <span
+                className={classes.chip}
+                style={softChip(
+                  ticket.channel === "whatsapp"
+                    ? ticket.whatsapp?.color || "#25D366"
+                    : ticket.channel === "facebook"
+                    ? "#4267B2"
+                    : "#E1306C"
+                )}
+                title={ticket.whatsapp?.name}
+              >
+                {ticket.whatsapp?.name}
+              </span>
+            )}
+            <span
+              className={classes.chip}
+              style={softChip(ticket.queue?.color || "#7c7c7c")}
+            >
+              {ticket.queueId
+                ? ticket.queue?.name
+                : ticket.status === "lgpd"
+                ? "LGPD"
+                : `${i18n.t("momentsUser.noqueue")}`}
+            </span>
+            {ticket?.user && (
+              <span className={clsx(classes.chip, classes.chipUser)} title={ticket.user?.name}>
+                {ticket.user?.name}
+              </span>
+            )}
+            {/* Agente N1: atendendo agora, ou a conversa chegou dele (com resumo na nota privada). */}
+            {ticket?.n1Status === "active" && !ticket?.user && (
+              <span
+                className={classes.chip}
+                style={softChip("#7167f8")}
+                title="O agente N1 está respondendo esta conversa"
+              >
+                N1 atendendo
+              </span>
+            )}
+            {ticket?.n1Status === "handed_off" && (
+              <span
+                className={classes.chip}
+                style={softChip("#8a6fd6")}
+                title="Transferida pelo agente N1; o resumo está na nota privada da conversa"
+              >
+                Veio do N1
+              </span>
+            )}
+
+            {ticket.status === "pending" && ticket.status !== "chatbot" && (
+              <button
+                type="button"
+                className={classes.acceptPill}
+                disabled={loading}
+                onClick={() =>
+                  ticket.queueId === null || ticket.queueId === undefined
+                    ? handleOpenAcceptTicketWithouSelectQueue()
+                    : handleAcepptTicket(ticket.id)
+                }
+              >
+                {i18n.t("ticketsList.buttons.accept")}
+              </button>
+            )}
+          </div>
+
+          {(ticket?.contact?.tags?.length > 0 || ticket.tags?.length > 0) && (
+            <div className={classes.tagsRow}>
+              {ticket?.contact?.tags?.map((tag) => (
+                <ContactTag tag={tag} key={`ticket-contact-tag-${ticket.id}-${tag.id}`} />
+              ))}
+              {ticket.tags?.map((tag) => (
+                <ContactTag tag={tag} key={`ticket-tag-${ticket.id}-${tag.id}`} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className={classes.actions}>
           {ticket.status === "chatbot" && (
-            <span className={classes.secondaryContentSecond}>
-              <ButtonWithSpinner
-                style={{
-                  backgroundColor: "transparent",
-                  boxShadow: "none",
-                  border: "none",
-                  color: theme.mode === "light" ? "blue" : "#FFF",
-                  padding: "0px",
-                  borderRadius: "50%",
-                  right: "1px",
-                  fontSize: "0.6rem",
-                  bottom: "-30px",
-                  minWidth: "2em",
-                  width: "auto",
-                }}
-                variant="contained"
-                className={classes.acceptButton}
+            <Tooltip title="Espiar conversa do chatbot">
+              <IconButton
                 size="small"
-                loading={loading}
+                className={clsx(classes.actionBtn, classes.actionTransfer)}
+                disabled={loading}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleSpyTicket();
                 }}
               >
-                <Tooltip title="Espiar conversa do chatbot">
-                  <VisibilityIcon />
-                </Tooltip>
-              </ButtonWithSpinner>
-            </span>
+                <VisibilityIcon />
+              </IconButton>
+            </Tooltip>
           )}
 
-          {/* Para todos os outros status, manter os botões originais */}
           {ticket.status !== "chatbot" && (
             <>
-              <span className={classes.secondaryContentSecond}>
-                {ticket.status === "pending" &&
-                  (ticket.queueId === null || ticket.queueId === undefined) && (
-                    <ButtonWithSpinner
-                      style={{
-                        backgroundColor: "transparent",
-                        boxShadow: "none",
-                        border: "none",
-                        color: theme.mode === "light" ? "green" : "#FFF",
-                        padding: "0px",
-                        borderRadius: "50%",
-                        right: "51px",
-                        fontSize: "0.6rem",
-                        bottom: "-30px",
-                        minWidth: "2em",
-                        width: "auto",
-                      }}
-                      variant="contained"
-                      className={classes.acceptButton}
-                      size="small"
-                      loading={loading}
-                      onClick={(e) => handleOpenAcceptTicketWithouSelectQueue()}
-                    >
-                      <Tooltip title={`${i18n.t("ticketsList.buttons.accept")}`}>
-                        <Done />
-                      </Tooltip>
-                    </ButtonWithSpinner>
-                  )}
-              </span>
-              <span className={classes.secondaryContentSecond}>
-                {ticket.status === "pending" && ticket.queueId !== null && (
-                  <ButtonWithSpinner
-                    style={{
-                      backgroundColor: "transparent",
-                      boxShadow: "none",
-                      border: "none",
-                      color: theme.mode === "light" ? "green" : "#FFF",
-                      padding: "0px",
-                      borderRadius: "50%",
-                      right: "51px",
-                      fontSize: "0.6rem",
-                      bottom: "-30px",
-                      minWidth: "2em",
-                      width: "auto",
-                    }}
-                    variant="contained"
-                    className={classes.acceptButton}
+              {(ticket.status === "pending" ||
+                ticket.status === "open" ||
+                ticket.status === "group") && (
+                <Tooltip title={`${i18n.t("ticketsList.buttons.transfer")}`}>
+                  <IconButton
                     size="small"
-                    loading={loading}
-                    onClick={(e) => handleAcepptTicket(ticket.id)}
-                  >
-                    <Tooltip title={`${i18n.t("ticketsList.buttons.accept")}`}>
-                      <Done />
-                    </Tooltip>
-                  </ButtonWithSpinner>
-                )}
-              </span>
-              <span className={classes.secondaryContentSecond1}>
-                {(ticket.status === "pending" ||
-                  ticket.status === "open" ||
-                  ticket.status === "group") && (
-                  <ButtonWithSpinner
-                    style={{
-                      backgroundColor: "transparent",
-                      boxShadow: "none",
-                      border: "none",
-                      color: theme.mode === "light" ? "purple" : "#FFF",
-                      padding: "0px",
-                      borderRadius: "50%",
-                      right: "26px",
-                      position: "absolute",
-                      fontSize: "0.6rem",
-                      bottom: "-30px",
-                      minWidth: "2em",
-                      width: "auto",
-                    }}
-                    variant="contained"
-                    className={classes.acceptButton}
-                    size="small"
-                    loading={loading}
+                    className={clsx(classes.actionBtn, classes.actionTransfer)}
+                    disabled={loading}
                     onClick={handleOpenTransferModal}
                   >
-                    <Tooltip title={`${i18n.t("ticketsList.buttons.transfer")}`}>
-                      <SwapHoriz />
-                    </Tooltip>
-                  </ButtonWithSpinner>
-                )}
-              </span>
-              <span className={classes.secondaryContentSecond}>
-                {(ticket.status === "open" || ticket.status === "group") && (
-                  <ButtonWithSpinner
-                    style={{
-                      backgroundColor: "transparent",
-                      boxShadow: "none",
-                      border: "none",
-                      color: theme.mode === "light" ? "red" : "#FFF",
-                      padding: "0px",
-                      bottom: "0px",
-                      borderRadius: "50%",
-                      right: "1px",
-                      fontSize: "0.6rem",
-                      bottom: "-30px",
-                      minWidth: "2em",
-                      width: "auto",
-                    }}
-                    variant="contained"
-                    className={classes.acceptButton}
+                    <SwapHoriz />
+                  </IconButton>
+                </Tooltip>
+              )}
+              {(ticket.status === "open" || ticket.status === "group") && (
+                <Tooltip title={`${i18n.t("ticketsList.buttons.closed")}`}>
+                  <IconButton
                     size="small"
-                    loading={loading}
-                    onClick={(e) => handleCloseTicket(ticket.id)}
+                    className={clsx(classes.actionBtn, classes.actionClose)}
+                    disabled={loading}
+                    onClick={() => handleCloseTicket(ticket.id)}
                   >
-                    <Tooltip title={`${i18n.t("ticketsList.buttons.closed")}`}>
-                      <HighlightOff />
-                    </Tooltip>
-                  </ButtonWithSpinner>
-                )}
-              </span>
-              <span className={classes.secondaryContentSecond}>
-                {(ticket.status === "pending" || ticket.status === "lgpd") &&
-                  (user.userClosePendingTicket === "enabled" ||
-                    user.profile === "admin") && (
-                    <ButtonWithSpinner
-                      style={{
-                        backgroundColor: "transparent",
-                        boxShadow: "none",
-                        border: "none",
-                        color: theme.mode === "light" ? "red" : "#FFF",
-                        padding: "0px",
-                        bottom: "0px",
-                        borderRadius: "50%",
-                        right: "1px",
-                        fontSize: "0.6rem",
-                        bottom: "-30px",
-                        minWidth: "2em",
-                        width: "auto",
-                      }}
-                      variant="contained"
-                      className={classes.acceptButton}
+                    <Done />
+                  </IconButton>
+                </Tooltip>
+              )}
+              {(ticket.status === "pending" || ticket.status === "lgpd") &&
+                (user.userClosePendingTicket === "enabled" ||
+                  user.profile === "admin") && (
+                  <Tooltip title={`${i18n.t("ticketsList.buttons.ignore")}`}>
+                    <IconButton
                       size="small"
-                      loading={loading}
-                      onClick={(e) => handleCloseIgnoreTicket(ticket.id)}
+                      className={clsx(classes.actionBtn, classes.actionClose)}
+                      disabled={loading}
+                      onClick={() => handleCloseIgnoreTicket(ticket.id)}
                     >
-                      <Tooltip title={`${i18n.t("ticketsList.buttons.ignore")}`}>
-                        <HighlightOff />
-                      </Tooltip>
-                    </ButtonWithSpinner>
-                  )}
-              </span>
-              <span className={classes.secondaryContentSecond}>
-                {ticket.status === "closed" && (
-                  <ButtonWithSpinner
-                    style={{
-                      backgroundColor: "transparent",
-                      boxShadow: "none",
-                      border: "none",
-                      color: theme.mode === "light" ? "green" : "#FFF",
-                      padding: "0px",
-                      bottom: "0px",
-                      borderRadius: "50%",
-                      right: "1px",
-                      fontSize: "0.6rem",
-                      bottom: "-30px",
-                      minWidth: "2em",
-                      width: "auto",
-                    }}
-                    variant="contained"
-                    className={classes.acceptButton}
+                      <HighlightOff />
+                    </IconButton>
+                  </Tooltip>
+                )}
+              {ticket.status === "closed" && (
+                <Tooltip title="Criar novo ticket">
+                  <IconButton
                     size="small"
-                    loading={loading}
+                    className={clsx(classes.actionBtn, classes.actionAccept)}
+                    disabled={loading}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleOpenNewTicketModal();
                     }}
                   >
-                    <Tooltip title="Criar Novo Ticket">
-                      <Add />
-                    </Tooltip>
-                  </ButtonWithSpinner>
-                )}
-              </span>
+                    <Add />
+                  </IconButton>
+                </Tooltip>
+              )}
             </>
           )}
-        </ListItemSecondaryAction>
+        </div>
       </ListItem>
 
       {/* Modal de Finalização de Venda */}

@@ -15,11 +15,11 @@ const useStyles = makeStyles((theme) => ({
     marginTop: theme.spacing(2),
     color: '#fff !important',
     boxShadow: 'none',
-    borderRadius: 20
+    borderRadius: 12
   },
   boxContainer: {
     background: theme.palette.tabHeaderBackground, 
-    borderRadius: 20,
+    borderRadius: 12,
     display: 'flex',
     padding: 20,
     display: 'flex',

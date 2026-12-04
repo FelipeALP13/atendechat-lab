@@ -153,7 +153,6 @@ const FlowBuilderModal = ({
               <DialogActions>
                 <Button
                   onClick={handleClose}
-                  color="secondary"
                   disabled={isSubmitting}
                   variant="outlined"
                 >

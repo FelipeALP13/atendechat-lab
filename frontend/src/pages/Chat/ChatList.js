@@ -48,7 +48,7 @@ const useStyles = makeStyles((theme) => ({
     height: "calc(100% - 58px)",
     overflow: "hidden",
     borderRadius: 0,
-    backgroundColor: theme.mode === "light" ? "#f2f2f2" : "#7f7f7f",
+    backgroundColor: "var(--surface-2)",
   },
   chatList: {
     display: "flex",
@@ -61,14 +61,14 @@ const useStyles = makeStyles((theme) => ({
   listItemActive: {
     cursor: "pointer",
     backgroundColor: theme.palette.background.paper,
-    borderLeft: "6px solid #002d6e",
+    borderLeft: `3px solid ${theme.palette.primary.main}`,
   },
   listItem: {
     cursor: "pointer",
     backgroundColor: theme.palette.background.color,
-    borderBottom: "1px solid #eee",
+    borderBottom: `1px solid ${theme.palette.divider}`,
     "&:hover": {
-      backgroundColor: "#f5f5f5",
+      backgroundColor: theme.palette.action.hover,
     },
   },
   avatar: {
@@ -102,7 +102,7 @@ const useStyles = makeStyles((theme) => ({
   },
   lastMessage: {
     fontSize: "0.875rem",
-    color: "#666",
+    color: theme.palette.text.secondary,
     whiteSpace: "nowrap",
     overflow: "hidden",
     textOverflow: "ellipsis",
@@ -126,8 +126,8 @@ const useStyles = makeStyles((theme) => ({
   messageCount: {
     marginLeft: "auto",
     fontSize: "0.75rem",
-    backgroundColor: "#1976d2",
-    color: "#fff",
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.primary.contrastText,
     borderRadius: "12px",
     padding: "2px 8px",
     minWidth: "20px",
@@ -219,7 +219,7 @@ export default function ChatList({
             size="small"
             style={{ marginLeft: 5 }}
             label={unreads}
-            color="secondary"
+            color="primary"
           />
         )}
       </>
@@ -466,7 +466,9 @@ export default function ChatList({
               flex: 1,
               padding: "8px 12px",
               borderRadius: "20px",
-              border: "1px solid #ccc",
+              border: "1px solid var(--line)",
+              background: "var(--surface)",
+              color: "var(--ink)",
               outline: "none",
             }}
           />
@@ -474,8 +476,8 @@ export default function ChatList({
             <IconButton
               onClick={handleOpenCreateChat}
               style={{
-                backgroundColor: "#1976d2",
-                color: "white",
+                backgroundColor: "var(--primary)",
+                color: "#fff",
                 width: "40px",
                 height: "40px",
               }}
@@ -631,7 +633,7 @@ export default function ChatList({
       >
         <DialogTitle>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <AddIcon style={{ color: "#1976d2" }} />
+            <AddIcon color="primary" />
             <Typography variant="h6">
               {i18n.t("chatList.createNewChat")}
             </Typography>
@@ -717,7 +719,7 @@ export default function ChatList({
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCloseCreateChat} color="secondary">
+          <Button onClick={handleCloseCreateChat}>
             {i18n.t("chatList.cancel")}
           </Button>
         </DialogActions>

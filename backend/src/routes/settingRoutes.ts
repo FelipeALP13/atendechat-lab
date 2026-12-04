@@ -20,9 +20,10 @@ settingRoutes.get("/settings/:settingKey", isAuth, SettingController.showOne);
 // change setting key to key in future
 settingRoutes.put("/settings/:settingKey", isAuth, SettingController.update);
 
-settingRoutes.get("/setting/:settingKey", isAuth, SettingController.getSetting);
+// Estas duas não filtram por empresa: só o super administrador.
+settingRoutes.get("/setting/:settingKey", isAuth, isSuper, SettingController.getSetting);
 
-settingRoutes.put("/setting/:settingKey", isAuth, SettingController.updateOne);
+settingRoutes.put("/setting/:settingKey", isAuth, isSuper, SettingController.updateOne);
 
 settingRoutes.get("/public-settings/:settingKey", envTokenAuth, SettingController.publicShow);
 
@@ -31,6 +32,7 @@ settingRoutes.post("/settings-whitelabel/logo", isAuth, upload.single("file"), S
 settingRoutes.post(
   "/settings/privateFile",
   isAuth,
+  isSuper,
   uploadPrivate.single("file"),
   SettingController.storePrivateFile
 )
