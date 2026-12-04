@@ -219,8 +219,9 @@ const useStyles = makeStyles((theme) => ({
 
   actions: {
     position: "absolute",
-    right: 10,
-    bottom: 9,
+    // Em cima: embaixo ficava sobre o botão "Aceitar" e impedia o clique.
+    right: 8,
+    top: 6,
     display: "flex",
     gap: 2,
     padding: 2,
@@ -231,7 +232,14 @@ const useStyles = makeStyles((theme) => ({
     pointerEvents: "none",
     transition: "opacity .15s ease",
     "&:empty": { display: "none" },
+    // No celular ficam sempre visíveis: viram uma coluna ao lado, sem cobrir nada.
     [theme.breakpoints.down("sm")]: {
+      position: "static",
+      flexDirection: "column",
+      alignSelf: "center",
+      flexShrink: 0,
+      border: 0,
+      background: "transparent",
       opacity: 1,
       pointerEvents: "auto",
     },

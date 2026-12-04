@@ -181,6 +181,7 @@ Acrescentar no fim, com data.
 | 02/12/2026 | Redesign lote 3: estados vazios, Fluxo de frase e Painel no tema, Chat interno, botões de Fluxos, Aniversário, Financeiro, Ajuda, rótulo "Título" em Informativos (não commitado) |
 | 04/12/2026 | Commit do redesign, módulos novos e correções de segurança no ramo `redesign-e-seguranca` (sem push) |
 | 04/12/2026 | Observado: `SEED_ADMIN_PASSWORD` e `VERIFY_TOKEN` do ambiente local são iguais aos de `backend/.env.example`, já versionado antes; trocar antes de publicar |
+| 04/12/2026 | Corrigido: os botões que aparecem ao passar o mouse cobriam o "Aceitar" (defeito do redesign). Agora ficam no topo do cartão; no celular, em coluna. Conferido por posição, sem aceitar o chamado; o dono confirmou que conseguiu aceitar. Commitado no ramo `redesign-e-seguranca` |
 
 ## 15. Histórico da documentação
 - 02/12/2026, 1ª versão: o pedido chegou cortado em "Rotas e navegação". Os cinco arquivos não existiam; foram criados com estrutura inferida.
