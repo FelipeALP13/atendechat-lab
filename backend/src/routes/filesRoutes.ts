@@ -1,5 +1,6 @@
 import express from "express";
 import isAuth from "../middleware/isAuth";
+import { owns } from "../middleware/sameCompany";
 import uploadConfig from "../config/upload";
 import multer from "multer";
 
@@ -16,5 +17,12 @@ filesRoutes.put("/files/:fileId", isAuth,  FilesController.update);
 filesRoutes.get("/files/:fileId", isAuth, FilesController.show);
 filesRoutes.delete("/files/:fileId", isAuth, FilesController.remove);
 filesRoutes.delete("/files", isAuth, FilesController.removeAll);
-filesRoutes.post("/files/uploadList/:fileListId", isAuth, upload.array("files"), FilesController.uploadMedias);
+filesRoutes.post(
+  "/files/uploadList/:fileListId",
+  isAuth,
+  owns("files", "params.fileListId"),
+  upload.array("files"),
+  owns("files", "body.fileId"),
+  FilesController.uploadMedias
+);
 export default filesRoutes;

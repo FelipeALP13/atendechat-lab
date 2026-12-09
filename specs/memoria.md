@@ -64,6 +64,13 @@ Decisões aprovadas pelo dono. **Não substituir sem perguntar.** Acrescentar no
 | D19 | 03/12/2026 | Aplicar o protótipo `PROTOTIPO_HYBRID_V2.html` ("Pista ao vivo"): barra flutuante, fundo com halo, `Ctrl K`, Pista ao vivo e painéis arredondados. Em etapas: Atendimentos, depois Dashboard, depois demais telas | "Sim, aplicar" |
 | D20 | 03/12/2026 | Criar usuário de teste no laboratório para conferir as telas | "Sim, pode criar" |
 | D21 | 03/12/2026 | Topo de Atendimentos compacto; o bloco numérico "15 d" sai e dá lugar a foto e frase. Substitui a forma da senha (D14/D15), mantendo a informação de espera | pedido do dono, com print |
+| D22 | 07/12/2026 | Fechar as falhas de segurança abertas | "Sim, fechar falhas" |
+| D23 | 08/12/2026 | O AtendeChat é de **suporte**, não de vendas. Funil, propostas, ponte ZapFlow, venda na finalização, relatório de vendas e financeiro ficam desligados (`SALES_FEATURES`), com código e dados preservados. **Substitui D3, D4 e D10** e a parte de CRM de D5 | "Aprovo, comece" |
+| D24 | 08/12/2026 | Integrar ao Portal da Equipe por moldura em modo embutido, com SSO real e API; projetos continuam separados (`docs/PROPOSTA_INTEGRACAO_PORTAL.md`) | "Aprovo, comece" |
+| D25 | 08/12/2026 | Portal é dono de segmentos, clientes, sistemas, módulos, categorias e do chamado técnico; AtendeChat mantém cópia e abre e acompanha o chamado | "Aprovo, comece" |
+| D26 | 08/12/2026 | Implementar prioridade de atendimento (substitui a pendência de D17); no modo embutido vale o visual do Portal (muda D15, D18 e D19 só nesse modo) | "Aprovo, comece" |
+| D27 | 08/12/2026 | Não duplicar o que é do Portal: o AtendeChat consome por integração. Não remover o que existe sem validação; independência preservada | texto do dono |
+| D28 | 08/12/2026 | Categorias e motivos de contato **ficam no AtendeChat** (muda a D25 nesse ponto; o resto da D25 vale) | "Ficam no AtendeChat" |
 
 Convenções de trabalho: commit, push e deploy só quando pedidos; o dono faz o próprio login; português; modo "caveman" ativo na sessão de 02/12 até o dono desligar.
 
@@ -81,17 +88,25 @@ Registrados, **não corrigidos** durante a documentação.
 - **S2. Corrigido em 02/12.** `POST /subscription/create/webhook` exige super administrador.
 - **S3. Corrigido para produção.** Sem `JWT_SECRET`/`JWT_REFRESH_SECRET` o backend não sobe com `NODE_ENV=production`; fora dela os segredos de exemplo continuam.
 - **S4.** `envTokenAuth`: sem `ENV_TOKEN`, requisição sem token passa. Hoje só `/public-settings`, com lista fechada de chaves.
-- **S5.** SQL com interpolação em `queues.ts`, `ListTicketsServiceReport.ts`, `ListMessagesServiceAll.ts`, `GetMessageRangeService.ts`, `CompaniesSettings`. Analisar um a um.
-- **S6.** Socket não desconecta token expirado.
-- **S7.** `/public` serve mídias sem autenticação.
-- **S8.** `POST /version`: qualquer usuário logado grava.
-- **S9.** `api_oficial` com `enableCors()` aberto.
-- **S10.** README menciona credenciais padrão.
+- **S5. Corrigido em 07/12.** Relatório de atendimentos, busca de mensagem, intervalo de mensagens e carteiras de contatos usam parâmetros ou números convertidos. Resta `queues.ts`, que só interpola valores internos.
+- **S6. Corrigido em 07/12.** Socket recusa token vencido; a tela renova o token e reconecta (`SocketWorker.js`).
+- **S7. Parcial (07/12).** `/public` continua sem login, mas arquivo enviado não roda como página (`nosniff` e CSP `sandbox`, exceto PDF). Exigir login depende de decisão: `<img>` da tela e a Meta buscam essas URLs sem token.
+- **S8. Corrigido em 08/12.** `POST /version` só super administrador; o aviso de nova versão só grava para ele.
+- **S9. Corrigido em 07/12, não testado em execução.** `api_oficial` só libera CORS para origens em `CORS_ORIGIN`.
+- **S10. Corrigido em 07/12** no README. As credenciais do seed continuam no código e em `.env.example` (repositório público): trocar antes de publicar.
 - **S11. Corrigido em 02/12.** Sem `BULL_USER`/`BULL_PASS`, o painel de filas recusa acesso.
 - **S12. Parcial.** Os avisos de pagamento deixaram de registrar o corpo; outros registros continuam.
 - **Também corrigidos em 02/12 (não estavam na lista):** cadastro público aceitava `companyId` e criava usuário admin em empresa existente; qualquer usuário logado marcava fatura como paga (`PUT /invoices/:id`), criava empresa ou mudava o vencimento da própria; o checkout cobrava o valor enviado pelo navegador; `GET /invoices/:id` sempre falhava.
 - **Revisão de permissões (03/12), corrigido:** injeção de SQL em `companySettings` (leitura e escrita, qualquer usuário logado); qualquer usuário editava os outros e podia se tornar admin; `GET|PUT /setting/:key` lia e gravava chaves de qualquer empresa; chaves de cobrança visíveis a atendentes; `/users/list` de outra empresa; presença, largura e foto de outros; upload gravava fora de `public`; admin comum podia excluir o super. Regras em `backend/src/helpers/access.ts`. Não verificado com usuário comum logado. Em 03/12 o dono informou ter conferido em outro navegador, sem detalhar quais telas.
-- **Ainda não revisado:** permissões das demais rotas (conexões, filas, campanhas, contatos, tickets, arquivos, planos, avisos) e o restante do SQL (S5). S4 e S6 a S10 seguem abertos.
+- **Permissões e isolamento (07/12), corrigido:** `GET /whatsapp/all` e `/whatsapp-admin/:id` entregavam conexões de todas as empresas a qualquer usuário; planos, ajuda e avisos podiam ser gravados por qualquer um; registros de outra empresa abriam pelo id (campanhas, listas, respostas rápidas, chats, filas, chatbot, etiquetas, notas, mensagens, arquivos). Regras em `middleware/requirePermission.ts` (super, admin, `allowConnections`, `showCampaign`, `showFlow`) e `middleware/sameCompany.ts`. Rota nova com id deve usar `owns`.
+- **Testado:** unidade (50) e, com o admin de teste, login, listas, relatório com filtros, socket e abertura de conversa. **Não testado:** atendente comum no navegador, segunda empresa real (o laboratório tem uma só), envio de mensagem, upload e telas de conexões, campanhas e fluxos gravando.
+- **Corrigido em 08/12, crítico:** sem `MASTER_KEY` configurada, login sem o campo senha era aceito para qualquer e-mail. `AuthUserService` agora exige senha; teste em `login.spec.ts`. A falha está no código publicado no GitHub.
+- **Corrigido em 08/12:** cabeçalho `frame-ancestors 'self'` no frontend (`setupProxy.js`, `server.js`); cookie `jrt` com `SameSite=Lax` e `Secure` quando `BACKEND_URL` é HTTPS; removido o evento `company-<id>-auth`, que levava um token à empresa inteira.
+- **Corrigido em 08/12 (achados na comparação com o ZapFlow):** texto de mensagem do cliente rodava como HTML na busca da conversa (`components/HighlightedText`; também a pré-visualização de aniversário e a localização); webhooks da Meta aceitavam chamada sem assinatura (`helpers/metaSignature.ts` e, na `api_oficial`, `meta-signature.guard.ts`; sem segredo só passa fora de produção); login sem limite de tentativas (`helpers/loginLimiter.ts`).
+- **Ainda aberto:** S4, S7 (login nas mídias), S8, S12. Visto de passagem e não alterado: o roteador de motivos de finalização aplica `isAuth` a tudo que vem depois dele; as rotas de contatos, tickets e da API externa não foram revisadas uma a uma.
+- **Teste geral (07/12):** admin e atendente por API (leituras e gravações), atendente barrado no que é de admin, segunda empresa tentando ler e alterar a primeira (104 tentativas), socket com token válido, vencido e de outra empresa, e telas no navegador. A prova de invasão achou e foram corrigidos: bloquear contato, histórico de conversa, carteira de contato, abrir conversa e agendar para contato de outra empresa. Isso substitui o "Não testado" acima para atendente e segunda empresa.
+- **Falhas antigas achadas e não corrigidas:** `POST /chatbot` descarta `queueId` e cria opção solta; histórico de chamadas responde 403 sem o serviço Wavoip configurado.
+- **Dados de teste que ficaram no laboratório:** empresa 2 "Empresa de Teste 2", usuários `teste.atendente@atendechat.test` e `teste.empresa2@atendechat.test` (senhas só no `backend/.env`) e registros "Teste" na empresa 1 (filas, etiquetas, campanha cancelada, fluxos, propostas, chat, agendamento de 2030). Cópia do banco anterior aos testes só na pasta temporária da sessão. Excluir depende do dono.
 
 ### Técnicos
 - `wbotMessageListener.ts` com cerca de 5.500 linhas: mudança ali tem alto risco de efeito colateral.
@@ -112,7 +127,7 @@ Sem recuperação de senha; sem base de conhecimento própria; tarefas só no na
 Corrigido em 02/12: perda de campos personalizados pelo Kanban. O serviço `UpdateContactService` continua apagando todo campo ausente da lista: **quem enviar `extraInfo` deve enviar todos**.
 
 ## 9. Trabalho commitado localmente
-Em 04/12/2026 o trabalho abaixo foi salvo em commit no ramo `redesign-e-seguranca`, **sem push**: o GitHub continua só com `6a6e7c8` e `e047ce2` no `main`. Marcações "não commitado" no histórico valem para a data em que foram escritas.
+Em 04/12/2026 o trabalho abaixo foi salvo em commit no ramo `redesign-e-seguranca` e **enviado ao GitHub** (até `bfda1d1`). O `main` não mudou. O repositório é **público**: o dono foi avisado e decidiu enviar. No remoto também existem os ramos `feat/agente-n1-v5` e `feature/atendechat-v2-foundation`, não analisados.
 - Casca, tema e tokens; Atendimentos, Dashboard e Login redesenhados; cabeçalhos compartilhados.
 - Ponte ZapFlow (backend e menu).
 - Funil (migration `20261202000000-create-funnel`, API, tela).
@@ -182,6 +197,19 @@ Acrescentar no fim, com data.
 | 04/12/2026 | Commit do redesign, módulos novos e correções de segurança no ramo `redesign-e-seguranca` (sem push) |
 | 04/12/2026 | Observado: `SEED_ADMIN_PASSWORD` e `VERIFY_TOKEN` do ambiente local são iguais aos de `backend/.env.example`, já versionado antes; trocar antes de publicar |
 | 04/12/2026 | Corrigido: os botões que aparecem ao passar o mouse cobriam o "Aceitar" (defeito do redesign). Agora ficam no topo do cartão; no celular, em coluna. Conferido por posição, sem aceitar o chamado; o dono confirmou que conseguiu aceitar. Commitado no ramo `redesign-e-seguranca` |
+| 04/12/2026 | Ramo `redesign-e-seguranca` enviado ao GitHub (repositório público, decisão do dono) |
+| 07/12/2026 | Segurança: permissões por perfil, isolamento entre empresas, SQL parametrizado, socket, cabeçalhos das mídias, CORS da API oficial e README (não commitado) |
+| 07/12/2026 | Corrigido: editar campanha falhava (a rota entrega `id`, o controller lia `campaignId`). Passa a valer a regra de editar só Inativa, Programada ou Cancelada, e editar cancelada não a reativa. Testado por unidade; não testado pela tela (não há campanha no laboratório) |
+| 07/12/2026 | Teste geral do laboratório a pedido do dono; cinco acessos entre empresas corrigidos (não commitado) |
+| 07/12/2026 | Corrigido: editor de fluxo caía em janela menor que 1280 px (zoom fora do contexto do ReactFlow); botões presos à área do desenho e editor na altura abaixo do topo. `GET /files/list` deixou de responder 500. Conferido no navegador em 1024 e 1440 px; não testado arrastar e salvar blocos (não commitado) |
+| 08/12/2026 | Diagnóstico e proposta de integração ao Portal da Equipe em `docs/PROPOSTA_INTEGRACAO_PORTAL.md` (**não aprovada**). Corrigido o login sem senha; 54 testes passaram (não commitado) |
+| 08/12/2026 | Entrega 1 da integração: vendas desligadas por padrão, menu "CRM" virou "Clientes", pendências de segurança. Carteiras **mantidas** (fazem atribuição automática). 56 testes e build passaram; telas logadas não vistas (não commitado) |
+| 08/12/2026 | Prioridade e situação na conversa (migration `20261208000000`, `PUT /attendance/tickets/:ticketId/support`, histórico, etiquetas na lista); inventário sem duplicação. 64 testes, build e rota conferidos; tela não vista logada (não commitado) |
+| 08/12/2026 | Categoria na conversa, reaproveitando os motivos de finalização (migration `20261208010000`); aba "Categorias" nas Configurações, que a entrega 1 tinha escondido junto com a venda; gravar categoria passou a exigir admin. 65 testes e build passaram; tela não vista logada. Ficou no laboratório a categoria "Teste: duvida de uso" (não commitado) |
+| 08/12/2026 | Filtros por categoria, prioridade e situação na busca de conversas. 68 testes, build e API conferidos; tela não vista logada (não commitado) |
+| 08/12/2026 | Visto logado pelo painel: menu sem vendas, campos na conversa, troca de prioridade (feita e desfeita na conversa de teste 16), etiqueta, filtro e aba Categorias. Corrigidos: caixa de mensagem passando da borda entre 600 e 960 px, e conversa subindo na lista ao classificar (não commitado) |
+| 08/12/2026 | Correções de segurança autorizadas ("Sim, corrigir"): HTML na busca, assinatura dos webhooks, limite de login. 73 testes do backend, 3 do frontend e build passaram; `api_oficial` **não compilada** (sem dependências instaladas) (não commitado) |
+| 09/12/2026 | Agente N1: mensagem que chega durante uma resposta passa a ser respondida (antes era descartada) e a resposta atrasada é descartada em favor de uma nova com tudo no contexto (`helpers/rerunner.ts`); resposta pelo celular pausa o N1 na conversa (`pauseN1ForHumanReply`, chamado em `wbotMessageListener`). 77 testes e a pausa em conversa de teste conferidos; **não testado com WhatsApp conectado nem com chave do Claude** (não commitado) |
 
 ## 15. Histórico da documentação
 - 02/12/2026, 1ª versão: o pedido chegou cortado em "Rotas e navegação". Os cinco arquivos não existiam; foram criados com estrutura inferida.

@@ -38,7 +38,10 @@ const ShowTicketUUIDService = async (uuid: string,
       "userId",
       "amountUsedBotQueuesNPS",
       "lgpdSendMessageAt",
-      "isBot"
+      "isBot",
+      "priority",
+      "supportStatus",
+      "categoryId"
     ],
     include: [
       {

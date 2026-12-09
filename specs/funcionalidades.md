@@ -223,6 +223,18 @@ Caminhos: `BE` = `backend/src`, `FE` = `frontend/src`.
 ### 6.6 Carteiras — Implementada [M]
 - Vincular contatos a atendentes e direcionar atendimentos. `FE/pages/Wallets`, `BE/models/ContactWallet.ts`. API `/contacts/wallet*`.
 
+> **Desligados desde 08/12/2026 (D23):** funil, propostas, ponte ZapFlow, venda na finalização, relatório de vendas e financeiro. Voltam com `SALES_FEATURES=true` no backend e `REACT_APP_SALES_FEATURES=true` no frontend. `/financeiro-aberto` continua para empresa vencida.
+
+### Prioridade e situação da conversa — Implementada [E por API e tela]
+- Prioridade `low`, `normal`, `high`, `critical` e situação `waiting_customer`, `waiting_team`, `resolved`, sem mexer em `Ticket.status`.
+- Quem vê a conversa muda; fica no histórico. Resposta do cliente desfaz "aguardando cliente" e "resolvido"; encerrar apaga a situação.
+- **Arquivos:** `BE/helpers/support.ts`, `BE/services/AttendanceService/support.ts`, `FE/components/SupportBar`, `FE/helpers/support.js`. Filtros na busca de conversas (`FE/components/SupportFilter`, parâmetros `priorities`, `supportStatuses`, `categoryIds` em `GET /tickets`); como os outros filtros da busca, olham a conversa mais recente de cada contato.
+
+### Categorias e motivos de contato — Implementada [E por API e tela]
+- Lista por empresa em Configurações, aba Categorias (só admin grava); usa a tabela `TicketFinalizationReasons`.
+- Cada conversa tem uma categoria (`Ticket.categoryId`), com histórico. Excluir a categoria limpa o campo.
+- Filtro na busca de conversas. Falta: relatório por categoria.
+
 ### 6.7 Funil de vendas — Parcialmente implementada [E; falta validar exclusão e etapas]
 - **Objetivo:** acompanhar negócios com valor. Adaptado do ZapFlow.
 - **Fluxo:** criar negócio para um contato → arrastar ou usar setas → abrir conversa → histórico.

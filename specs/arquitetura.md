@@ -91,6 +91,11 @@ atendechat-lab/
 | `COMPANY_TOKEN` | `middleware/isAuthCompany.ts` | API administrativa `/api/*` |
 | `ENV_TOKEN` | `middleware/envTokenAuth.ts` | `/public-settings/:key` |
 | Super usuário | `middleware/isSuper.ts` | operações globais |
+| Permissão por perfil | `middleware/requirePermission.ts` | escrita em conexões, filas, fluxos, campanhas |
+| Limite de login | `helpers/loginLimiter.ts` | 8 erros por conta e endereço, 40 por conta, 100 por endereço, a cada 15 min; contadores no Redis |
+| Webhooks da Meta | `helpers/metaSignature.ts`, `api_oficial/.../meta-signature.guard.ts` | exige `X-Hub-Signature-256` com `FACEBOOK_APP_SECRET` / `META_APP_SECRET`; sem segredo, só fora de produção |
+| Recursos comerciais | `middleware/salesFeature.ts`, `helpers/salesEnabled.ts` | funil, propostas, relatório de vendas e cobrança respondem 404 sem `SALES_FEATURES=true` (frontend: `REACT_APP_SALES_FEATURES`) |
+| Dono do registro | `middleware/sameCompany.ts` | rotas que recebem id; recusa registro de outra empresa |
 
 - Resposta **403** faz o frontend tentar o refresh; **401** encerra a sessão.
 - Perfis: `admin` e `user`. Permissões finas são colunas de `User` (`showDashboard`, `showContacts`, `showCampaign`, `showFlow`, `allowConnections`, `allowRealTime`, `allTicket`, `allUserChat`, `userClosePendingTicket`, `allowSeeMessagesInPendingTickets`...).
@@ -175,6 +180,8 @@ PostgreSQL. Cerca de 70 modelos e 332 migrations (`src/database/migrations`). Qu
 Pontos de atenção:
 - `Ticket.status`: `pending`, `open`, `closed`, `group`, `chatbot`, `nps`, `lgpd`.
 - `Ticket.n1Status`: `active`, `handed_off` ou nulo.
+- `Ticket.priority` (padrão `normal`) e `Ticket.supportStatus` (nulo quando não há): ver `helpers/support.ts`.
+- `Ticket.categoryId`: motivo em `TicketFinalizationReasons` (`SET NULL`).
 - `Message.isPrivate` = nota interna. O `wid` de nota vira `PVT<id>`.
 - `CreateMessageService` faz `upsert`; chamar duas vezes com o mesmo `wid` pode criar duas linhas.
 - `Deals.stageId` usa `RESTRICT`: etapa com negócio não pode ser removida.
@@ -240,11 +247,11 @@ Frontend (principais):
 
 ## 8. Variáveis de ambiente (somente nomes)
 
-Backend: `NODE_ENV PORT PROXY_PORT BACKEND_URL FRONTEND_URL DB_DIALECT DB_HOST DB_PORT DB_USER DB_PASS DB_NAME DB_POOL_* JWT_SECRET JWT_REFRESH_SECRET SECRETS_KEY SEED_ADMIN_EMAIL SEED_ADMIN_PASSWORD REDIS_URI REDIS_URI_ACK REDIS_SECRET_KEY REDIS_OPT_LIMITER_* SOCKET_ADMIN USER_LIMIT CONNECTIONS_LIMIT CLOSED_SEND_BY_ME VERIFY_TOKEN FACEBOOK_APP_ID FACEBOOK_APP_SECRET USE_WHATSAPP_OFICIAL URL_API_OFICIAL TOKEN_API_OFICIAL TRANSCRIBE_URL TRANSCRIBE_API_KEY STRIPE_* MP_* ASAAS_TOKEN GERENCIANET_* MAIL_* SENTRY_DSN BULL_BOARD BULL_USER BULL_PASS ENV_TOKEN COMPANY_TOKEN MASTER_KEY DEMO SGP_API_URL TIMEOUT_TO_IMPORT_MESSAGE WAVOIP_* ZAPFLOW_BRIDGE_URL ZAPFLOW_BRIDGE_SECRET ZAPFLOW_BRIDGE_COMPANY_ID`
+Backend: `NODE_ENV PORT PROXY_PORT BACKEND_URL FRONTEND_URL DB_DIALECT DB_HOST DB_PORT DB_USER DB_PASS DB_NAME DB_POOL_* JWT_SECRET JWT_REFRESH_SECRET SECRETS_KEY SEED_ADMIN_EMAIL SEED_ADMIN_PASSWORD REDIS_URI REDIS_URI_ACK REDIS_SECRET_KEY REDIS_OPT_LIMITER_* SOCKET_ADMIN USER_LIMIT CONNECTIONS_LIMIT CLOSED_SEND_BY_ME VERIFY_TOKEN FACEBOOK_APP_ID FACEBOOK_APP_SECRET USE_WHATSAPP_OFICIAL URL_API_OFICIAL TOKEN_API_OFICIAL TRANSCRIBE_URL TRANSCRIBE_API_KEY STRIPE_* MP_* ASAAS_TOKEN GERENCIANET_* MAIL_* SENTRY_DSN BULL_BOARD BULL_USER BULL_PASS ENV_TOKEN COMPANY_TOKEN MASTER_KEY DEMO SGP_API_URL SALES_FEATURES TRUST_PROXY TIMEOUT_TO_IMPORT_MESSAGE WAVOIP_* ZAPFLOW_BRIDGE_URL ZAPFLOW_BRIDGE_SECRET ZAPFLOW_BRIDGE_COMPANY_ID`
 
-Frontend: `REACT_APP_BACKEND_URL REACT_APP_NAME_SYSTEM REACT_APP_NUMBER_SUPPORT REACT_APP_FACEBOOK_APP_ID REACT_APP_REQUIRE_BUSINESS_MANAGEMENT REACT_APP_ZAPFLOW_URL`
+Frontend: `REACT_APP_BACKEND_URL REACT_APP_NAME_SYSTEM REACT_APP_NUMBER_SUPPORT REACT_APP_FACEBOOK_APP_ID REACT_APP_REQUIRE_BUSINESS_MANAGEMENT REACT_APP_SALES_FEATURES REACT_APP_ZAPFLOW_URL`
 
-api_oficial: `NODE_ENV PORT API_URL DATABASE_LINK TOKEN_ADMIN URL_BACKEND_MULT100 REDIS_URI RABBITMQ_ENABLED_GLOBAL RABBITMQ_URL`
+api_oficial: `META_APP_SECRET NODE_ENV PORT API_URL DATABASE_LINK TOKEN_ADMIN URL_BACKEND_MULT100 REDIS_URI RABBITMQ_ENABLED_GLOBAL RABBITMQ_URL`
 
 `.env` está no `.gitignore`. Nunca registrar valores em documento, log ou commit.
 

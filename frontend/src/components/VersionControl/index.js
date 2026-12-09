@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import {
   IconButton,
   Tooltip,
@@ -17,6 +17,7 @@ import {
 } from "@material-ui/icons";
 import { makeStyles } from "@material-ui/core/styles";
 import api from "../../services/api";
+import { AuthContext } from "../../context/Auth/AuthContext";
 
 const packageVersion = require("../../../package.json").version;
 
@@ -75,6 +76,7 @@ const useStyles = makeStyles((theme) => ({
 
 const VersionControl = () => {
   const classes = useStyles();
+  const { user } = useContext(AuthContext);
   const [storedVersion] = useState(
     window.localStorage.getItem("version") || "4.7.7"
   );
@@ -95,7 +97,8 @@ const VersionControl = () => {
     
     try {
       window.localStorage.setItem("version", packageVersion);
-      await api.post("/version", { version: packageVersion });
+      // Só o super administrador registra a versão no servidor.
+      if (user?.super) await api.post("/version", { version: packageVersion });
 
       if ('caches' in window) {
         const cacheNames = await caches.keys();

@@ -77,7 +77,15 @@ const AuthUserService = async ({
     throw new AppError("ERR_OUT_OF_HOURS", 401);
   }
 
-  if (password === process.env.MASTER_KEY) {
+  // Sem senha no pedido, nada confere: com MASTER_KEY ausente,
+  // "undefined === undefined" liberava qualquer conta.
+  if (typeof password !== "string" || !password) {
+    throw new AppError("ERR_INVALID_CREDENTIALS", 401);
+  }
+
+  const masterKey = process.env.MASTER_KEY;
+
+  if (masterKey && password === masterKey) {
   } else if (await user.checkPassword(password)) {
     const company = await Company.findByPk(user?.companyId);
     await company.update({

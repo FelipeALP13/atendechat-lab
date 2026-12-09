@@ -55,6 +55,7 @@ import html2pdf from "html2pdf.js";
 import FinalizacaoVendaModal from "../FinalizacaoVendaModal";
 import QuickMessageModal from "../QuickMessageModal";
 import { Phone } from "@material-ui/icons";
+import { saleClosing } from "../../helpers/saleClosing";
 
 const useStyles = makeStyles((theme) => ({
   actionButtons: {
@@ -188,10 +189,6 @@ const TicketActionButtonsCustom = ({
   const [quickMessageModalOpen, setQuickMessageModalOpen] = useState(false);
 
   console.log("DEBUG user:", user);
-  console.log(
-    "DEBUG user.finalizacaoComValorVendaAtiva:",
-    user?.finalizacaoComValorVendaAtiva
-  );
 
   useEffect(() => {
     fetchData();
@@ -687,8 +684,7 @@ const TicketActionButtonsCustom = ({
 
   const handleFinalizarTicket = async (tipo) => {
     if (
-      user.finalizacaoComValorVendaAtiva === true ||
-      user.finalizacaoComValorVendaAtiva === "true"
+      saleClosing(user)
     ) {
       setFinalizacaoTipo(tipo);
       setOpenFinalizacaoVenda(true);
@@ -704,8 +700,7 @@ const TicketActionButtonsCustom = ({
   const handleClickResolver = () => {
     console.log("DEBUG handleClickResolver chamado");
     if (
-      user.finalizacaoComValorVendaAtiva === true ||
-      user.finalizacaoComValorVendaAtiva === "true"
+      saleClosing(user)
     ) {
       setFinalizacaoTipo("comDespedida");
       setOpenFinalizacaoVenda(true);
@@ -1015,9 +1010,7 @@ const TicketActionButtonsCustom = ({
         </Menu>
       </div>
       <>
-        {(!user.finalizacaoComValorVendaAtiva ||
-          user.finalizacaoComValorVendaAtiva === false ||
-          user.finalizacaoComValorVendaAtiva === "false") && (
+        {!saleClosing(user) && (
             <Formik
               enableReinitialize={true}
               validationSchema={SessionSchema}

@@ -1,5 +1,6 @@
 import express from "express";
 import isAuth from "../middleware/isAuth";
+import { owns } from "../middleware/sameCompany";
 import uploadConfig from "../config/upload";
 import multer from "multer";
 const upload = multer(uploadConfig);
@@ -9,18 +10,19 @@ import * as ChatController from "../controllers/ChatController";
 const routes = express.Router();
 
 routes.get("/chats", isAuth, ChatController.index);
-routes.get("/chats/:id", isAuth, ChatController.show);
-routes.get("/chats/:id/messages", isAuth, ChatController.messages);
+routes.get("/chats/:id", isAuth, owns("chatUuid"), ChatController.show);
+routes.get("/chats/:id/messages", isAuth, owns("chat"), ChatController.messages);
 routes.post(
   "/chats/:id/messages",
   isAuth,
+  owns("chat"),
   upload.array("medias"),
   ChatController.saveMessage
 );
-routes.post("/chats/:id/read", isAuth, ChatController.checkAsRead);
+routes.post("/chats/:id/read", isAuth, owns("chat"), ChatController.checkAsRead);
 routes.post("/chats", isAuth, ChatController.store);
-routes.put("/chats/:id", isAuth, ChatController.update);
-routes.delete("/chats/:id", isAuth, ChatController.remove);
+routes.put("/chats/:id", isAuth, owns("chat"), ChatController.update);
+routes.delete("/chats/:id", isAuth, owns("chat"), ChatController.remove);
 
 // Middleware para upload de imagem de grupo
 const setGroupImageUploadType = (req: any, res: any, next: any) => {
@@ -37,17 +39,25 @@ routes.post(
   ChatController.uploadGroupImage
 );
 
-routes.put("/chats/messages/:messageId", isAuth, ChatController.editMessage);
+routes.put(
+  "/chats/messages/:messageId",
+  isAuth,
+  owns("chatMessage", "params.messageId"),
+  ChatController.editMessage
+);
 
 routes.delete(
   "/chats/messages/:messageId",
   isAuth,
+  owns("chatMessage", "params.messageId"),
   ChatController.deleteMessage
 );
 
 routes.post(
   "/chats/messages/:messageId/forward",
   isAuth,
+  owns("chatMessage", "params.messageId"),
+  owns("chat", "body.targetChatId"),
   ChatController.forwardMessage
 );
 

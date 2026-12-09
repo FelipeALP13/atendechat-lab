@@ -19,7 +19,10 @@ const useTickets = ({
   forceSearch,
   userFilter,
   sortTickets,
-  searchOnMessages
+  searchOnMessages,
+  priorities,
+  supportStatuses,
+  categoryIds
 }) => {
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(false);
@@ -47,7 +50,10 @@ const useTickets = ({
                 whatsapps: whatsappIds,
                 statusFilter,
                 sortTickets,
-                searchOnMessages
+                searchOnMessages,
+                priorities,
+                supportStatuses,
+                categoryIds
               },
             });
             
@@ -115,7 +121,10 @@ const useTickets = ({
     statusFilter,
     forceSearch,
     sortTickets,
-    searchOnMessages
+    searchOnMessages,
+    priorities,
+    supportStatuses,
+    categoryIds
   ]);
 
   return { tickets, loading, hasMore, count };

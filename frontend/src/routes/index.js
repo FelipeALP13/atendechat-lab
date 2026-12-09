@@ -56,6 +56,7 @@ import { FlowBuilderConfig } from "../pages/FlowBuilderConfig";
 import FlowBuilder from "../pages/FlowBuilder";
 import FlowDefault from "../pages/FlowDefault";
 import CampaignsPhrase from "../pages/CampaignsPhrase";
+import { salesEnabled } from "../config";
 
 const RoutesContent = () => {
   const [showCampaigns, setShowCampaigns] = useState(false);
@@ -92,12 +93,14 @@ const RoutesContent = () => {
         <Route exact path="/signup" component={Signup} />
         <WhatsAppsProvider>
           <LoggedInLayout hideMenu={isCompanyExpired()}>
+                {salesEnabled() && (
                 <Route
                   exact
                   path="/financeiro"
                   component={Financeiro}
                   isPrivate
                 />
+                )}
 
                 <Route
                   exact
@@ -186,12 +189,14 @@ const RoutesContent = () => {
                 />
                 <Route exact path="/queues" component={Queues} isPrivate />
                 <Route exact path="/reports" component={Reports} isPrivate />
+                {salesEnabled() && (
                 <Route
                   exact
                   path="/relatorio-vendas"
                   component={RelatorioVendas}
                   isPrivate
                 />
+                )}
                 <Route
                   exact
                   path="/queue-integration"
@@ -213,8 +218,12 @@ const RoutesContent = () => {
                   isPrivate
                 />
                 <Route exact path="/Kanban" component={Kanban} isPrivate />
+                {salesEnabled() && (
                 <Route exact path="/funil" component={Funnel} isPrivate />
+                )}
+                {salesEnabled() && (
                 <Route exact path="/propostas" component={Proposals} isPrivate />
+                )}
                 <Route exact path="/automacoes" component={Automations} isPrivate />
                 <Route
                   exact

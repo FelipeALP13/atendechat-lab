@@ -1,6 +1,7 @@
 import axios from "axios";
 import Message from "../models/Message";
 import logger from "../utils/logger";
+import { salesEnabled } from "./salesEnabled";
 
 const MEDIA_LABELS: Record<string, string> = {
   audio: "Áudio",
@@ -23,6 +24,8 @@ const buildBody = (message: Message): string => {
  * Nunca interrompe o atendimento: roda em segundo plano e só registra falhas.
  */
 const ForwardToZapflow = (message: Message, companyId: number): void => {
+  if (!salesEnabled()) return;
+
   const url = process.env.ZAPFLOW_BRIDGE_URL;
   const secret = process.env.ZAPFLOW_BRIDGE_SECRET;
   const bridgeCompanyId = Number(process.env.ZAPFLOW_BRIDGE_COMPANY_ID);

@@ -31,6 +31,7 @@ import { toast } from "react-toastify";
 import { i18n } from "../../translate/i18n";
 import api from "../../services/api";
 import { AuthContext } from "../../context/Auth/AuthContext";
+import { salesEnabled } from "../../config";
 
 const useStyles = makeStyles((theme) => ({
   root: {
@@ -115,7 +116,7 @@ const FinalizacaoAtendimento = ({ settings, onSettingsChange }) => {
 
   const handleSubmit = async () => {
     if (!formData.name.trim()) {
-      toast.error("Nome do motivo é obrigatório");
+      toast.error("Nome da categoria é obrigatório");
       return;
     }
 
@@ -126,27 +127,27 @@ const FinalizacaoAtendimento = ({ settings, onSettingsChange }) => {
           `/ticketFinalizationReasons/${editingMotivo.id}`,
           formData
         );
-        toast.success("Motivo atualizado com sucesso!");
+        toast.success("Categoria atualizada");
       } else {
         await api.post("/ticketFinalizationReasons", formData);
-        toast.success("Motivo criado com sucesso!");
+        toast.success("Categoria criada");
       }
       handleCloseModal();
       fetchMotivos();
     } catch (err) {
-      toast.error(err.response?.data?.error || "Erro ao salvar motivo");
+      toast.error(err.response?.data?.error || "Erro ao salvar categoria");
     }
     setLoading(false);
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Tem certeza que deseja excluir este motivo?")) {
+    if (window.confirm("Excluir esta categoria? As conversas classificadas com ela ficam sem categoria.")) {
       try {
         await api.delete(`/ticketFinalizationReasons/${id}`);
-        toast.success("Motivo excluído com sucesso!");
+        toast.success("Categoria excluída");
         fetchMotivos();
       } catch (err) {
-        toast.error(err.response?.data?.error || "Erro ao excluir motivo");
+        toast.error(err.response?.data?.error || "Erro ao excluir categoria");
       }
     }
   };
@@ -175,10 +176,11 @@ const FinalizacaoAtendimento = ({ settings, onSettingsChange }) => {
   return (
     <div className={classes.root}>
       <Typography variant="h5" className={classes.title}>
-        Finalização de Atendimento
+        Categorias de atendimento
       </Typography>
 
       {/* Configuração de Valor da Venda */}
+      {salesEnabled() && (
       <Paper className={classes.paper}>
         <Typography variant="h6" gutterBottom>
           Configurações Gerais
@@ -198,6 +200,7 @@ const FinalizacaoAtendimento = ({ settings, onSettingsChange }) => {
           finalização
         </Typography>
       </Paper>
+      )}
 
       {/* Gestão de Motivos */}
       <Paper className={classes.paper}>
@@ -207,7 +210,7 @@ const FinalizacaoAtendimento = ({ settings, onSettingsChange }) => {
           alignItems="center"
           mb={2}
         >
-          <Typography variant="h6">Motivos de Finalização</Typography>
+          <Typography variant="h6">Categorias e motivos de contato</Typography>
           <Button
             variant="contained"
             color="primary"
@@ -215,7 +218,7 @@ const FinalizacaoAtendimento = ({ settings, onSettingsChange }) => {
             onClick={() => handleOpenModal()}
             className={classes.addButton}
           >
-            Adicionar Motivo
+            Adicionar Categoria
           </Button>
         </Box>
 
@@ -264,8 +267,8 @@ const FinalizacaoAtendimento = ({ settings, onSettingsChange }) => {
         {motivos.length === 0 && (
           <Box textAlign="center" py={3}>
             <Typography variant="body2" color="textSecondary">
-              Nenhum motivo cadastrado. Clique em "Adicionar Motivo" para
-              começar.
+              Nenhuma categoria cadastrada. Clique em "Adicionar Categoria"
+              para começar.
             </Typography>
           </Box>
         )}
@@ -279,14 +282,14 @@ const FinalizacaoAtendimento = ({ settings, onSettingsChange }) => {
         fullWidth
       >
         <DialogTitle>
-          {editingMotivo ? "Editar Motivo" : "Adicionar Motivo"}
+          {editingMotivo ? "Editar categoria" : "Adicionar categoria"}
         </DialogTitle>
         <DialogContent>
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <TextField
                 fullWidth
-                label="Nome do Motivo"
+                label="Nome da categoria"
                 value={formData.name}
                 onChange={(e) =>
                   setFormData({ ...formData, name: e.target.value })

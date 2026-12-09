@@ -21,6 +21,8 @@ import RelatorioVendasService from "../services/ReportService/RelatorioVendasSer
 import SetTicketMessagesAsRead from "../helpers/SetTicketMessagesAsRead";
 import { Mutex } from "async-mutex";
 
+import { supportFilters } from "../helpers/support";
+
 type IndexQuery = {
   searchParam: string;
   pageNumber: string;
@@ -90,6 +92,7 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
     sortTickets,
     searchOnMessages
   } = req.query as IndexQuery;
+  const support = supportFilters(req.query as Record<string, string>);
 
   const userId = Number(req.user.id);
   const { companyId } = req.user;
@@ -138,7 +141,8 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
     statusFilters,
     companyId,
     sortTickets,
-    searchOnMessages
+    searchOnMessages,
+    support
   });
 
   return res.status(200).json({ tickets, count, hasMore });

@@ -33,12 +33,20 @@ class SocketWorker {
     });
 
     this.socket.on("connect", () => {
+      this.retryDelay = 1000;
       console.log("Conectado ao servidor Socket.IO");
     });
 
-    this.socket.on("disconnect", () => {
+    // Nas reconexões automáticas, usa o token mais recente.
+    this.socket.io.on("reconnect_attempt", () => {
+      const token = localStorage.getItem("token");
+      if (token) this.socket.io.opts.query.token = `Bearer ${JSON.parse(token)}`;
+    });
+
+    this.socket.on("disconnect", (reason) => {
       console.log("Desconectado do servidor Socket.IO");
-      this.reconnectAfterDelay();
+      // Quando o servidor recusa (token vencido), o cliente não volta sozinho.
+      if (reason === "io server disconnect") this.reconnectAfterDelay();
     });
   }
 
@@ -92,12 +100,22 @@ class SocketWorker {
   }
 
   reconnectAfterDelay() {
-    setTimeout(() => {
-      if (!this.socket || !this.socket.connected) {
-        console.log("Tentando reconectar após desconexão");
-        this.connect();
+    const delay = this.retryDelay || 1000;
+    this.retryDelay = Math.min(delay * 2, 30000);
+
+    setTimeout(async () => {
+      const socket = this.socket;
+      if (!socket || socket.connected) return;
+      try {
+        const { data } = await api.post("/auth/refresh_token");
+        localStorage.setItem("token", JSON.stringify(data.token));
+        api.defaults.headers.Authorization = `Bearer ${data.token}`;
+        socket.io.opts.query.token = `Bearer ${data.token}`;
+        socket.connect();
+      } catch (err) {
+        // sessão encerrada: o login cuida do resto
       }
-    }, 1000);
+    }, delay);
   }
 
   // Garante que o socket esteja conectado

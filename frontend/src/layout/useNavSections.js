@@ -48,6 +48,7 @@ import useVersion from "../hooks/useVersion";
 import useHelps from "../hooks/useHelps";
 import useCompanySettings from "../hooks/useSettings/companySettings";
 import { i18n } from "../translate/i18n";
+import { salesEnabled } from "../config";
 
 /*
  * Fonte única da navegação da nova UX.
@@ -233,7 +234,7 @@ const useNavSections = () => {
     position: "top",
   });
 
-  if (profile === "admin" || user.showContacts === "enabled") {
+  if (salesEnabled() && (profile === "admin" || user.showContacts === "enabled")) {
     sections.push({
       key: "funnel",
       label: "Funil de vendas",
@@ -285,13 +286,13 @@ const useNavSections = () => {
     crm.push({ to: "/schedules", label: t("mainDrawer.listItems.schedules"), icon: <ScheduleIcon /> });
   }
   const zapflowUrl = process.env.REACT_APP_ZAPFLOW_URL;
-  if (zapflowUrl && profile === "admin") {
+  if (salesEnabled() && zapflowUrl && profile === "admin") {
     crm.push({ to: zapflowUrl, external: true, label: "Funil e propostas (ZapFlow)", icon: <InsightsOutlined /> });
   }
   sections.push({
     key: "crm",
-    label: "CRM",
-    short: "CRM",
+    label: "Clientes",
+    short: "Clientes",
     icon: <ContactsOutlinedIcon />,
     children: crm,
     position: "top",
@@ -389,7 +390,7 @@ const useNavSections = () => {
     }
     if (canAdminView) {
       admin.push({ to: "/birthday-settings", label: t("mainDrawer.listItems.birthdaySettings"), icon: <CakeOutlinedIcon /> });
-      admin.push({ to: "/financeiro", label: t("mainDrawer.listItems.financeiro"), icon: <LocalAtmOutlinedIcon /> });
+      if (salesEnabled()) admin.push({ to: "/financeiro", label: t("mainDrawer.listItems.financeiro"), icon: <LocalAtmOutlinedIcon /> });
       admin.push({ to: "/settings", label: t("mainDrawer.listItems.settings"), icon: <SettingsOutlinedIcon /> });
     }
     if (user.super) {

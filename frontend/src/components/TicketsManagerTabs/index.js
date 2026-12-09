@@ -28,6 +28,7 @@ import TicketsQueueSelect from "../TicketsQueueSelect";
 import { TagsFilter } from "../TagsFilter";
 import { UsersFilter } from "../UsersFilter";
 import { StatusFilter } from "../StatusFilter";
+import { SupportFilter } from "../SupportFilter";
 import { WhatsappsFilter } from "../WhatsappsFilter";
 
 import { i18n } from "../../translate/i18n";
@@ -210,6 +211,10 @@ const useStyles = makeStyles((theme) => {
 
     filters: {
       padding: "8px 8px 0",
+      // Sete campos: rola dentro do painel para a lista continuar visível.
+      maxHeight: "40vh",
+      overflowY: "auto",
+      flexShrink: 0,
       borderBottom: `1px solid ${theme.palette.divider}`,
       background: dark ? "rgba(255,255,255,.02)" : "var(--surface-2)",
     },
@@ -269,6 +274,7 @@ const TicketsManagerTabs = () => {
   const [selectedQueueIds, setSelectedQueueIds] = useState(userQueueIds || []);
   const [selectedTags, setSelectedTags] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
+  const [selectedSupport, setSelectedSupport] = useState(undefined);
   const [selectedWhatsapp, setSelectedWhatsapp] = useState([]);
   const [forceSearch, setForceSearch] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState([]);
@@ -385,6 +391,11 @@ const TicketsManagerTabs = () => {
     debounceFilter(() => setSelectedStatus(statusFilter), statusFilter.length === 0);
   };
 
+  const handleSelectedSupport = (support) => {
+    const isEmpty = Object.values(support).every((v) => v.length === 0);
+    debounceFilter(() => setSelectedSupport(support), isEmpty);
+  };
+
   const handleFilter = () => {
     if (filter) {
       setFilter(false);
@@ -394,6 +405,7 @@ const TicketsManagerTabs = () => {
       setSelectedUsers([]);
       setSelectedWhatsapp([]);
       setSelectedStatus([]);
+      setSelectedSupport(undefined);
       setForceSearch(!forceSearch);
       if (searchInputRef.current) {
         searchInputRef.current.value = "";
@@ -564,6 +576,7 @@ const TicketsManagerTabs = () => {
           <TagsFilter onFiltered={handleSelectedTags} />
           <WhatsappsFilter onFiltered={handleSelectedWhatsapps} />
           <StatusFilter onFiltered={handleSelectedStatus} />
+          <SupportFilter onFiltered={handleSelectedSupport} />
           {profile === "admin" && <UsersFilter onFiltered={handleSelectedUsers} />}
         </div>
       )}
@@ -632,6 +645,7 @@ const TicketsManagerTabs = () => {
         {profile === "admin" && (
           <TicketsList
             statusFilter={selectedStatus}
+            support={selectedSupport}
             searchParam={searchParam}
             showAll={showAllTickets}
             tags={selectedTags}
@@ -647,6 +661,7 @@ const TicketsManagerTabs = () => {
         {profile === "user" && (
           <TicketsList
             statusFilter={selectedStatus}
+            support={selectedSupport}
             searchParam={searchParam}
             showAll={false}
             tags={selectedTags}

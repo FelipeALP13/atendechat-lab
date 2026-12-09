@@ -217,6 +217,7 @@ const TicketsListCustom = (props) => {
         whatsappIds,
         forceSearch,
         statusFilter,
+        support,
         userFilter,
         sortTickets
     } = props;
@@ -234,7 +235,7 @@ const TicketsListCustom = (props) => {
     useEffect(() => {
         dispatch({ type: "RESET" });
         setPageNumber(1);
-    }, [status, searchParam, dispatch, showAll, tags, users, forceSearch, selectedQueueIds, whatsappIds, statusFilter, sortTickets, searchOnMessages]);
+    }, [status, searchParam, dispatch, showAll, tags, users, forceSearch, selectedQueueIds, whatsappIds, statusFilter, sortTickets, searchOnMessages, support]);
 
     const { tickets, hasMore, loading } = useTickets({
         pageNumber,
@@ -247,6 +248,9 @@ const TicketsListCustom = (props) => {
         queueIds: JSON.stringify(selectedQueueIds),
         whatsappIds: JSON.stringify(whatsappIds),
         statusFilter: JSON.stringify(statusFilter),
+        priorities: JSON.stringify(support?.priorities),
+        supportStatuses: JSON.stringify(support?.supportStatuses),
+        categoryIds: JSON.stringify(support?.categoryIds),
         userFilter,
         sortTickets
     });

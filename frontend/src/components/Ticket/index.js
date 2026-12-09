@@ -22,6 +22,7 @@ import { TagsContainer } from "../TagsContainer";
 import { isNil } from 'lodash';
 import { EditMessageProvider } from "../../context/EditingMessage/EditingMessageContext";
 import { TicketsContext } from "../../context/Tickets/TicketsContext";
+import SupportBar from "../SupportBar";
 
 const drawerWidth = 320;
 const PANEL_KEY = "contactPanel";
@@ -270,6 +271,7 @@ const Ticket = () => {
         />
         </TicketHeader>
         {/* </div> */}
+        <SupportBar ticket={ticket} />
         <TagsContainer contact={contact} />
         <ReplyMessageProvider>
           <ForwardMessageProvider>

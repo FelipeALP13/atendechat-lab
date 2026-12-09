@@ -235,7 +235,7 @@ const Login = () => {
                             <h1 className={classes.headline}>Todas as conversas da sua operação, em um só lugar.</h1>
                             <ul className={classes.points}>
                                 <li>Atendimento em equipe, com filas e transferência</li>
-                                <li>Funil de vendas ligado aos seus contatos</li>
+                                <li>Histórico completo de cada cliente</li>
                                 <li>Automações, fluxos e assistente de IA</li>
                             </ul>
                         </div>

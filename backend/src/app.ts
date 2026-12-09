@@ -56,6 +56,12 @@ if (String(process.env.BULL_BOARD).toLocaleLowerCase() === 'true' && process.env
 // Middlewares
 // Helmet desativado por CSP customizada; reativar quando necessário
 
+// Atrás de proxy, informe quantos há (TRUST_PROXY=1) para o limite de login
+// enxergar o endereço de quem acessa, e não o do proxy.
+if (process.env.TRUST_PROXY) {
+  app.set("trust proxy", Number(process.env.TRUST_PROXY) || 0);
+}
+
 app.use(compression()); // Compressão HTTP
 // Captura o corpo bruto para validação de assinatura de webhooks (Meta)
 app.use(
@@ -81,7 +87,19 @@ app.use(
 app.use(cookieParser());
 app.use(express.json());
 app.use(Sentry.Handlers.requestHandler());
-app.use("/public", express.static(uploadConfig.directory));
+// Arquivo enviado nunca roda como página: sem adivinhar tipo e em caixa isolada.
+// PDF fica fora da caixa porque o leitor do navegador não abre dentro dela.
+app.use(
+  "/public",
+  express.static(uploadConfig.directory, {
+    setHeaders: (res, filePath) => {
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      if (!/\.pdf$/i.test(filePath)) {
+        res.setHeader("Content-Security-Policy", "sandbox");
+      }
+    }
+  })
+);
 
 // Rotas
 app.use(routes);

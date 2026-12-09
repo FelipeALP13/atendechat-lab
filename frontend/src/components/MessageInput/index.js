@@ -110,9 +110,10 @@ const useStyles = makeStyles((theme) => ({
     boxShadow: "none",
     padding: "8px 14px 12px",
     [theme.breakpoints.down("sm")]: {
-      position: "fixed",
+      // Presa ao fim da coluna: com "fixed" e largura da janela, passava da
+      // borda quando a barra lateral estava visível.
+      position: "sticky",
       bottom: 0,
-      width: "100%",
       padding: "6px 8px 8px",
     },
     "& .MuiIconButton-root": {

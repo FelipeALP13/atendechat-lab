@@ -27,6 +27,12 @@ export function getPrimaryDark() {
     return getConfig("REACT_APP_PRIMARY_DARK");
 }
 
+// Funil, propostas, venda na finalização, relatório de vendas e financeiro.
+// Desligados por padrão: o AtendeChat é de suporte.
+export function salesEnabled() {
+    return getConfig("REACT_APP_SALES_FEATURES") === "true";
+}
+
 export function getNumberSupport() {
     return getConfig("REACT_APP_NUMBER_SUPPORT");
 }

@@ -5,10 +5,12 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { WebhookService } from './webhook.service';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../../../@core/guard/auth.decorator';
+import { MetaSignatureGuard } from '../../../@core/guard/meta-signature.guard';
 import { IWebhookWhatsApp } from './interfaces/IWebhookWhatsApp.inteface';
 
 @Controller('v1/webhook')
@@ -17,6 +19,7 @@ export class WebhookController {
   constructor(private readonly webhookService: WebhookService) {}
 
   @Public()
+  @UseGuards(MetaSignatureGuard)
   @Post(':companyId/:conexaoId')
   @ApiOperation({ summary: 'Webhook para evento de empresa e conexão' })
   @ApiResponse({ status: 400, description: 'Retorna o erro' })

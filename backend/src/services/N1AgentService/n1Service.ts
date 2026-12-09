@@ -6,6 +6,7 @@ import N1Agent from "../../models/N1Agent";
 import Ticket from "../../models/Ticket";
 import { decryptSecret } from "../../helpers/secretBox";
 import logger from "../../utils/logger";
+import { createRerunner } from "../../helpers/rerunner";
 import CreateMessageService from "../MessageServices/CreateMessageService";
 import SendWhatsAppOficialMessage from "../WhatsAppOficial/SendWhatsAppOficialMessage";
 import UpdateTicketService from "../TicketServices/UpdateTicketService";
@@ -30,7 +31,8 @@ const NON_TEXT_MESSAGE = "Por enquanto eu só consigo ler mensagens de texto. Vo
 /** Mensagens do bot começam com este caractere invisível: o listener do WhatsApp não as trata como resposta humana. */
 const BOT_MARK = "‎";
 
-const running = new Set<number>();
+/** Uma resposta por conversa de cada vez; mensagem que chega no meio faz repetir, não some. */
+const runner = createRerunner<number>();
 
 export async function agentFor(companyId: number, whatsappId: number | null): Promise<N1Agent | null> {
   if (!whatsappId) return null;
@@ -141,6 +143,30 @@ async function latestCustomerMessageId(ticketId: number): Promise<number | null>
   return last ? last.id : null;
 }
 
+/** O último que falou na conversa (fora notas) foi o cliente? Se não, já respondemos. */
+async function awaitingReply(ticketId: number): Promise<boolean> {
+  const last = await Message.findOne({ where: { ticketId, isPrivate: { [Op.not]: true } }, order: [["createdAt", "DESC"], ["id", "DESC"]], attributes: ["fromMe"] });
+  return Boolean(last && !last.fromMe);
+}
+
+/** Texto da última mensagem do cliente; vazio se foi áudio, imagem ou arquivo. */
+async function latestCustomerText(ticketId: number): Promise<string> {
+  const last = await Message.findOne({ where: { ticketId, fromMe: false, isPrivate: { [Op.not]: true } }, order: [["createdAt", "DESC"], ["id", "DESC"]], attributes: ["body", "mediaType"] });
+  if (!last || (last.mediaType && !["conversation", "extendedTextMessage", "text"].includes(last.mediaType))) return "";
+  return String(last.body || "").trim();
+}
+
+/**
+ * Alguém da equipe respondeu direto pelo celular: o N1 para nesta conversa.
+ * Resposta pelo painel já bloqueia o N1 pelo responsável; esta cobre o aparelho.
+ * Chamado pelo listener só para mensagens próprias sem a marca do bot.
+ */
+export async function pauseN1ForHumanReply(ticket: Ticket): Promise<void> {
+  if (ticket.n1Status !== "active") return;
+  await ticket.update({ n1Status: "handed_off", isBot: false });
+  await addPrivateNote(ticket, "🤖 N1 parou: alguém da equipe respondeu pelo celular. Para a IA voltar, é preciso encerrar e reabrir o atendimento.");
+}
+
 /**
  * Chamado pelos listeners (WhatsApp normal e oficial) quando chega mensagem do cliente.
  * Devolve true se o N1 cuidou da mensagem (o listener não deve seguir com menus/robôs).
@@ -164,14 +190,22 @@ async function processN1Message(args: { ticket: Ticket; contact: Contact; text: 
   const markId = await latestCustomerMessageId(ticket.id);
   await new Promise(resolve => setTimeout(resolve, DEBOUNCE_MS));
   if ((await latestCustomerMessageId(ticket.id)) !== markId) return;
-  if (running.has(ticket.id)) return;
-  running.add(ticket.id);
+  await runner(ticket.id, attempt => answerOnce(args, attempt));
+}
 
+/**
+ * Uma volta de resposta. Devolve true quando chegou mensagem nova durante a volta e é preciso
+ * responder de novo, já com ela no contexto.
+ */
+async function answerOnce(args: { ticket: Ticket; contact: Contact; text: string; agent: N1Agent }, attempt: number): Promise<boolean> {
+  const { ticket, contact, agent } = args;
   try {
     await ticket.reload();
-    if (!n1CanHandle(ticket)) return; // alguém da equipe assumiu durante a espera
+    if (!n1CanHandle(ticket)) return false; // alguém da equipe assumiu durante a espera
+    // Repetição: se a última fala já é nossa, não há o que responder.
+    if (attempt > 0 && !(await awaitingReply(ticket.id))) return false;
 
-    const text = String(args.text || "").trim();
+    const text = attempt === 0 ? String(args.text || "").trim() : await latestCustomerText(ticket.id);
     const empty = { log: [] as string[], ticket: null, usage: { input: 0, output: 0, cacheRead: 0 }, servedBy: agent.model };
 
     // Pedido claro de falar com uma pessoa: transfere sem gastar uma chamada ao Claude.
@@ -179,21 +213,21 @@ async function processN1Message(args: { ticket: Ticket; contact: Contact; text: 
       await sendToCustomer(ticket, contact, HANDOFF_MESSAGE);
       await addPrivateNote(ticket, noteFor(agent.name, { ...empty, log: ["O cliente pediu para falar com uma pessoa."], handoff: { reason: "Cliente pediu atendente humano.", summary: "", urgency: "normal" } }));
       await handOff(ticket, contact, agent);
-      return;
+      return false;
     }
     // Áudio, imagem, documento sem legenda: a equipe continua.
     if (!text) {
       await sendToCustomer(ticket, contact, NON_TEXT_MESSAGE);
       await addPrivateNote(ticket, noteFor(agent.name, { ...empty, log: ["Recebeu mensagem sem texto (áudio, imagem ou arquivo)."], handoff: { reason: "Mensagem sem texto.", summary: "", urgency: "normal" } }));
       await handOff(ticket, contact, agent);
-      return;
+      return false;
     }
     // Limite de mensagens respondidas pelo N1 neste atendimento.
     if ((ticket.n1Turns || 0) >= Math.max(1, agent.maxTurns || 8)) {
       await sendToCustomer(ticket, contact, HANDOFF_MESSAGE);
       await addPrivateNote(ticket, noteFor(agent.name, { ...empty, log: [`Chegou ao limite de ${agent.maxTurns} mensagens respondidas pelo N1.`], handoff: { reason: "Limite de mensagens do N1.", summary: "", urgency: "normal" } }));
       await handOff(ticket, contact, agent);
-      return;
+      return false;
     }
 
     const history = await recentTextMessages(ticket.id, HISTORY_LIMIT);
@@ -201,6 +235,7 @@ async function processN1Message(args: { ticket: Ticket; contact: Contact; text: 
     // Garante que a última fala do cliente está no fim (o salvamento pode atrasar um instante).
     if (!conversation.length || !conversation[conversation.length - 1].fromCustomer) conversation.push({ fromCustomer: true, text });
 
+    const startMark = await latestCustomerMessageId(ticket.id);
     const result = await runN1Turn({
       config: configOf(agent),
       conversation,
@@ -209,13 +244,17 @@ async function processN1Message(args: { ticket: Ticket; contact: Contact; text: 
       createMessage: claudeFor(agent)
     });
 
+    // Chegou mensagem enquanto o Claude pensava: esta resposta já nasceu velha. Descarta e responde
+    // de novo com tudo (transferência e chamado já feitos continuam valendo).
+    if (!result.handoff && !result.ticket && (await latestCustomerMessageId(ticket.id)) !== startMark) return true;
+
     await ticket.update({ n1Turns: (ticket.n1Turns || 0) + 1 });
     const reply = result.reply || (result.handoff ? HANDOFF_MESSAGE : "");
     if (reply) await sendToCustomer(ticket, contact, reply);
     await addPrivateNote(ticket, noteFor(agent.name, result));
     if (result.handoff) await handOff(ticket, contact, agent);
     logger.info(`[N1] Ticket ${ticket.id}: ${result.handoff ? "transferido" : "respondido"} (${result.usage.input}+${result.usage.output} tokens, ${result.servedBy})`);
-    return;
+    return false;
   } catch (error) {
     // Falha da API, do Portal ou de envio: o cliente recebe um aviso simples e a equipe assume.
     logger.error(`[N1] Erro no ticket ${ticket.id}:`, error);
@@ -226,8 +265,6 @@ async function processN1Message(args: { ticket: Ticket; contact: Contact; text: 
     }
     await addPrivateNote(ticket, `🤖 ${agent.name} (N1)\n- Erro técnico ao responder; o atendimento foi passado para a equipe. Detalhes no log do servidor.`);
     await handOff(ticket, contact, agent);
-    return;
-  } finally {
-    running.delete(ticket.id);
+    return false;
   }
 }

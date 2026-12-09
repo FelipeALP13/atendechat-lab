@@ -1,5 +1,7 @@
 # Interface e experiência visual
 
+> 08/12/2026: o grupo de menu "CRM" chama-se "Clientes"; Funil, Propostas e Financeiro não aparecem com os recursos comerciais desligados (D23).
+
 Estado em 02/12/2026. Descreve como a interface **é hoje**. Não é proposta de redesign. Há duas camadas convivendo: telas já redesenhadas e telas antigas. `FE` = `frontend/src`.
 
 ## 1. Identidade visual

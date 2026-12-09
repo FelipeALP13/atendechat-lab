@@ -46,7 +46,9 @@ import {
 } from "@material-ui/core";
 
 import { avatarGradient, initialsOf, softChip } from "../../utils/avatar";
+import { priorityOf, supportStatusOf } from "../../helpers/support";
 import { AwaitingContext, waitingFor } from "../../hooks/useAwaiting";
+import { saleClosing } from "../../helpers/saleClosing";
 
 // A partir daqui o aviso de espera fica vermelho.
 const URGENT_AFTER_MS = 15 * 60 * 1000;
@@ -499,8 +501,7 @@ const TicketListItemCustom = ({ setTabOpen, ticket }) => {
   const handleCloseTicket = async (id) => {
     // Verificar se a finalização com valor de venda está ativa
     if (
-      user.finalizacaoComValorVendaAtiva === true ||
-      user.finalizacaoComValorVendaAtiva === "true"
+      saleClosing(user)
     ) {
       // Se estiver ativa, abrir o modal de finalização de venda
       setFinalizacaoTipo("comDespedida");
@@ -904,6 +905,22 @@ const TicketListItemCustom = ({ setTabOpen, ticket }) => {
             {ticket?.user && (
               <span className={clsx(classes.chip, classes.chipUser)} title={ticket.user?.name}>
                 {ticket.user?.name}
+              </span>
+            )}
+            {["high", "critical"].includes(ticket?.priority) && (
+              <span
+                className={classes.chip}
+                style={softChip(priorityOf(ticket.priority).color)}
+              >
+                Prioridade {priorityOf(ticket.priority).label.toLowerCase()}
+              </span>
+            )}
+            {supportStatusOf(ticket?.supportStatus) && (
+              <span
+                className={classes.chip}
+                style={softChip(supportStatusOf(ticket.supportStatus).color)}
+              >
+                {supportStatusOf(ticket.supportStatus).label}
               </span>
             )}
             {/* Agente N1: atendendo agora, ou a conversa chegou dele (com resumo na nota privada). */}

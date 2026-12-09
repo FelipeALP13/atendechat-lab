@@ -12,9 +12,14 @@ import {
 
 async function bootstrap() {
   const logger = new Logger('MainServer');
-  const app = await NestFactory.create(AppModule);
+  // rawBody: a assinatura da Meta é calculada sobre o corpo original.
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
-  app.enableCors();
+  // Quem chama esta API são servidores (backend e Meta), que não usam CORS.
+  // Navegador só entra se a origem for listada em CORS_ORIGIN.
+  if (process.env.CORS_ORIGIN) {
+    app.enableCors({ origin: process.env.CORS_ORIGIN.split(',') });
+  }
 
   app.useGlobalPipes(
     new ValidationPipe({

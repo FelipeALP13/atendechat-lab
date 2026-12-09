@@ -18,6 +18,8 @@ import removeAccents from "remove-accents";
 
 import FindCompanySettingOneService from "../CompaniesSettings/FindCompanySettingOneService";
 
+import { supportFilters } from "../../helpers/support";
+
 interface Request {
   searchParam?: string;
   pageNumber?: string;
@@ -44,6 +46,7 @@ interface Request {
   allTicket?: string;
   sortTickets?: string;
   searchOnMessages?: string;
+  support?: ReturnType<typeof supportFilters>;
 }
 
 interface Response {
@@ -70,7 +73,8 @@ const ListTicketsService = async ({
   statusFilters,
   companyId,
   sortTickets = "DESC",
-  searchOnMessages = "false"
+  searchOnMessages = "false",
+  support = {}
 }: Request): Promise<Response> => {
   const user = await ShowUserService(userId, companyId);
 
@@ -522,6 +526,7 @@ const ListTicketsService = async ({
 
   whereCondition = {
     ...whereCondition,
+    ...support,
     companyId
   };
 
@@ -531,7 +536,7 @@ const ListTicketsService = async ({
   const { count, rows: tickets } = await Ticket.findAndCountAll({
     where: whereCondition,
     include: includeCondition,
-    attributes: ["id", "uuid", "userId", "queueId", "isGroup", "channel", "status", "contactId", "useIntegration", "lastMessage", "updatedAt", "unreadMessages", "n1Status"],
+    attributes: ["id", "uuid", "userId", "queueId", "isGroup", "channel", "status", "contactId", "useIntegration", "lastMessage", "updatedAt", "unreadMessages", "n1Status", "priority", "supportStatus", "categoryId"],
     distinct: true,
     limit,
     offset,

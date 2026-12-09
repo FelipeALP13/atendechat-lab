@@ -90,7 +90,7 @@ import { ENABLE_LID_DEBUG } from "../../config/debug";
 import { normalizeJid } from "../../utils";
 import { handleOpenAiFlow } from "../IntegrationsServices/OpenAiService";
 import { customerFirstName, openAiClient, recentTextMessages } from "../IntegrationsServices/aiShared";
-import { handleN1Message } from "../N1AgentService/n1Service";
+import { handleN1Message, pauseN1ForHumanReply } from "../N1AgentService/n1Service";
 import { getJidOf } from "./getJidOf";
 import { verifyContact } from "./verifyContact";
 // import { verifyContact } from "./verifyContact";
@@ -4324,6 +4324,16 @@ const handleMessage = async (
     } catch (e) {
       Sentry.captureException(e);
       console.log(e);
+    }
+
+    // Mensagem própria sem a marca do bot (a marca sai no começo desta função) é de uma pessoa,
+    // por exemplo pelo celular: o agente N1 deixa a conversa.
+    if (msg.key.fromMe && !isGroup) {
+      try {
+        await pauseN1ForHumanReply(ticket);
+      } catch (e) {
+        Sentry.captureException(e);
+      }
     }
 
     let currentSchedule;

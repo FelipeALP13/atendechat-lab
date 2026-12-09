@@ -22,6 +22,7 @@ import formatSerializedId from '../../utils/formatSerializedId';
 import { i18n } from "../../translate/i18n";
 import { avatarGradient, initialsOf } from "../../utils/avatar";
 import ContactTimeline from "../ContactTimeline";
+import HighlightedText from "../HighlightedText";
 import ModalImageCors from "../ModalImageCors";
 import ContactDrawerSkeleton from "../ContactDrawerSkeleton";
 import MarkdownWrapper from "../MarkdownWrapper";
@@ -568,14 +569,6 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 		}
 	};
 
-	// Destacar texto na pesquisa
-	const highlightSearchTerm = (text) => {
-		if (!searchTerm || !text) return text;
-
-		const regex = new RegExp(`(${searchTerm})`, 'gi');
-		return text.replace(regex, '<mark>$1</mark>');
-	};
-
 	// Navegar para mensagem (placeholder - implementar conforme necessário)
 	const handleGoToMessage = (message) => {
 		// Aqui você pode implementar a navegação para a mensagem específica
@@ -907,12 +900,12 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 						className={classes.searchResultItem}
 						onClick={() => handleGoToMessage(message)}
 					>
-						<Typography
-							className={classes.searchResultText}
-							dangerouslySetInnerHTML={{
-								__html: highlightSearchTerm(message.body.substring(0, 100) + (message.body.length > 100 ? "..." : ""))
-							}}
-						/>
+						<Typography className={classes.searchResultText}>
+							<HighlightedText
+								text={message.body.substring(0, 100) + (message.body.length > 100 ? "..." : "")}
+								term={searchTerm}
+							/>
+						</Typography>
 						<Typography className={classes.searchResultDate}>
 							{new Date(message.createdAt).toLocaleString('pt-BR')}
 							{message.fromMe ? " (Você)" : ` (${contact.name})`}

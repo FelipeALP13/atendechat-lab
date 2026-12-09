@@ -13,6 +13,7 @@ import logger from "../../utils/logger";
 import { recentTextMessages } from "../IntegrationsServices/aiShared";
 import { claudeFor, configOf } from "../N1AgentService/n1Service";
 import { runN1Turn } from "../N1AgentService/n1Core";
+import { salesEnabled } from "../../helpers/salesEnabled";
 
 export interface Viewer {
   id: number;
@@ -38,7 +39,7 @@ export const viewerOf = async (userId: number | string, companyId: number): Prom
 };
 
 /** Administrador vê tudo; atendente vê as próprias conversas e as sem responsável das suas filas. */
-const canSee = (viewer: Viewer, userId: number | null, queueId: number | null): boolean =>
+export const canSee = (viewer: Viewer, userId: number | null, queueId: number | null): boolean =>
   viewer.isAdmin ||
   userId === viewer.id ||
   (!userId && (!queueId || viewer.queueIds.includes(queueId)));
@@ -128,7 +129,7 @@ export const contactTimeline = async (viewer: Viewer, contactId: number) => {
     limit: 30
   });
   const deals =
-    viewer.isAdmin || viewer.showContacts
+    salesEnabled() && (viewer.isAdmin || viewer.showContacts)
       ? await Deal.findAll({ where: { companyId: viewer.companyId, contactId }, order: [["updatedAt", "DESC"]] })
       : [];
   const stages = deals.length ? await FunnelStage.findAll({ where: { companyId: viewer.companyId } }) : [];

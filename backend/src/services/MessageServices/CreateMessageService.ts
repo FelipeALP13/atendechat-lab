@@ -7,6 +7,8 @@ import Tag from "../../models/Tag";
 import Ticket from "../../models/Ticket";
 import User from "../../models/User";
 import Whatsapp from "../../models/Whatsapp";
+import { ENDED_BY_CUSTOMER } from "../../helpers/support";
+import EmitTicketUpdate from "../TicketServices/EmitTicketUpdate";
 
 export interface MessageData {
   wid: string;
@@ -137,6 +139,17 @@ const CreateMessageService = async ({
 
   if (!message) {
     throw new Error("ERR_CREATING_MESSAGE");
+  }
+
+  // Resposta do cliente desfaz "aguardando cliente" e "resolvido".
+  if (
+    !message.fromMe &&
+    !message.isPrivate &&
+    !messageData?.ticketImported &&
+    ENDED_BY_CUSTOMER.includes(message.ticket.supportStatus)
+  ) {
+    await message.ticket.update({ supportStatus: null });
+    await EmitTicketUpdate(message.ticket.id, companyId);
   }
 
   const io = getIO();
