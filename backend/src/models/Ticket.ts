@@ -219,6 +219,21 @@ class Ticket extends Model<Ticket> {
   @Column(DataType.STRING)
   n1Status: string | null;
 
+  /** Prioridade do atendimento (helpers/support.ts). */
+  @Default("normal")
+  @Column(DataType.STRING)
+  priority: string;
+
+  /** Situação intermediária do suporte; null quando não há. */
+  @AllowNull
+  @Column(DataType.STRING)
+  supportStatus: string | null;
+
+  /** Categoria (motivo de contato), da tabela TicketFinalizationReasons. */
+  @AllowNull
+  @Column(DataType.INTEGER)
+  categoryId: number | null;
+
   /** Quantas mensagens do cliente o N1 respondeu neste atendimento. */
   @Default(0)
   @Column
@@ -230,6 +245,14 @@ class Ticket extends Model<Ticket> {
     if (instance.changed("status") && instance.status === "closed") {
       instance.n1Status = null;
       instance.n1Turns = 0;
+    }
+  }
+
+  /** Encerrar a conversa apaga a situação intermediária. */
+  @BeforeUpdate
+  static resetSupportWhenClosed(instance: Ticket): void {
+    if (instance.changed("status") && instance.status === "closed") {
+      instance.supportStatus = null;
     }
   }
 

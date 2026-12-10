@@ -46,6 +46,9 @@ import QueueIntegration from "../pages/QueueIntegration";
 import Files from "../pages/Files/";
 import ToDoList from "../pages/ToDoList/";
 import Kanban from "../pages/Kanban";
+import Funnel from "../pages/Funnel";
+import Proposals from "../pages/Proposals";
+import Automations from "../pages/Automations";
 import TagsKanban from "../pages/TagsKanban";
 import BirthdaySettingsPage from "../pages/BirthdaySettings";
 import CallHistoricals from "../pages/CallHistoricals";
@@ -53,6 +56,7 @@ import { FlowBuilderConfig } from "../pages/FlowBuilderConfig";
 import FlowBuilder from "../pages/FlowBuilder";
 import FlowDefault from "../pages/FlowDefault";
 import CampaignsPhrase from "../pages/CampaignsPhrase";
+import { salesEnabled } from "../config";
 
 const RoutesContent = () => {
   const [showCampaigns, setShowCampaigns] = useState(false);
@@ -89,12 +93,14 @@ const RoutesContent = () => {
         <Route exact path="/signup" component={Signup} />
         <WhatsAppsProvider>
           <LoggedInLayout hideMenu={isCompanyExpired()}>
+                {salesEnabled() && (
                 <Route
                   exact
                   path="/financeiro"
                   component={Financeiro}
                   isPrivate
                 />
+                )}
 
                 <Route
                   exact
@@ -183,12 +189,14 @@ const RoutesContent = () => {
                 />
                 <Route exact path="/queues" component={Queues} isPrivate />
                 <Route exact path="/reports" component={Reports} isPrivate />
+                {salesEnabled() && (
                 <Route
                   exact
                   path="/relatorio-vendas"
                   component={RelatorioVendas}
                   isPrivate
                 />
+                )}
                 <Route
                   exact
                   path="/queue-integration"
@@ -210,6 +218,13 @@ const RoutesContent = () => {
                   isPrivate
                 />
                 <Route exact path="/Kanban" component={Kanban} isPrivate />
+                {salesEnabled() && (
+                <Route exact path="/funil" component={Funnel} isPrivate />
+                )}
+                {salesEnabled() && (
+                <Route exact path="/propostas" component={Proposals} isPrivate />
+                )}
+                <Route exact path="/automacoes" component={Automations} isPrivate />
                 <Route
                   exact
                   path="/TagsKanban"

@@ -33,6 +33,7 @@ import Title from "../../components/Title";
 import api from "../../services/api";
 import { i18n } from "../../translate/i18n";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import TagModal from "../../components/TagModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import toastError from "../../errors/toastError";
@@ -101,7 +102,7 @@ const Tags = () => {
   //   const socketManager = useContext(SocketContext);
   const { user, socket } = useContext(AuthContext);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [pageNumber, setPageNumber] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [pageSize, setPageSize] = useState(50);
@@ -341,6 +342,9 @@ const Tags = () => {
                 <TableRowSkeleton key={`skeleton-${idx}`} columns={4} />
               ))}
             </>
+            {!loading && !tags.length && (
+              <TableEmptyRow columns={3} title="Nenhuma coluna ainda" hint="Use Nova Lane para criar as colunas do Kanban." />
+            )}
           </TableBody>
         </Table>
         {hasMore && (

@@ -57,9 +57,7 @@ export const initIO = (httpServer: Server): SocketIO => {
         }
       } catch (error) {
         logger.error(JSON.stringify(error), "Error decoding token");
-        if (error.message !== "jwt expired") {
-          return socket.disconnect();
-        }
+        return socket.disconnect();
       }
     } else {
       logger.info(`Client connected namespace ${socket.nsp.name}`);

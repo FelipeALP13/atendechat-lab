@@ -97,20 +97,15 @@ const useStyles = makeStyles((theme) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    background: 'linear-gradient(45deg, #2196F3 30%, #21CBF3 90%)',
-    color: 'white',
-    '&.total': {
-      background: 'linear-gradient(45deg, #2196F3 30%, #21CBF3 90%)',
-    },
-    '&.rejected': {
-      background: 'linear-gradient(45deg, #f44336 30%, #ff7961 90%)',
-    },
-    '&.served': {
-      background: 'linear-gradient(45deg, #4caf50 30%, #81c784 90%)',
-    },
-    '&.finished': {
-      background: 'linear-gradient(45deg, #ff9800 30%, #ffb74d 90%)',
-    },
+    background: theme.palette.background.paper,
+    border: `1px solid ${theme.palette.divider}`,
+    borderTop: `3px solid ${theme.palette.primary.main}`,
+    borderRadius: 12,
+    boxShadow: 'none',
+    color: theme.palette.text.primary,
+    '&.rejected': { borderTopColor: 'var(--danger)' },
+    '&.served': { borderTopColor: 'var(--success)' },
+    '&.finished': { borderTopColor: 'var(--warning)' },
   },
   statsContent: {
     textAlign: 'center',

@@ -1,22 +1,33 @@
-import React, { useEffect } from "react";
+import React from "react";
 
-import { Card, Button } from "@material-ui/core";
+import { IconButton } from "@material-ui/core";
 import { makeStyles } from "@material-ui/core/styles";
-import TicketHeaderSkeleton from "../TicketHeaderSkeleton";
-import ArrowBackIos from "@material-ui/icons/ArrowBackIos";
+import ArrowBackIcon from "@material-ui/icons/ArrowBack";
 import { useHistory } from "react-router-dom";
+import TicketHeaderSkeleton from "../TicketHeaderSkeleton";
 
-const useStyles = makeStyles(theme => ({
+const useStyles = makeStyles((theme) => ({
 	ticketHeader: {
 		display: "flex",
-		// backgroundColor: "#eee",
-		background: theme.palette.total,
+		flexWrap: "wrap",
+		rowGap: 6,
+		alignItems: "center",
+		gap: 12,
 		flex: "none",
-		borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
-		height: "65px",
+		minHeight: 68,
+		padding: "8px 16px 8px 20px",
+		background: theme.palette.background.paper,
+		borderBottom: `1px solid ${theme.palette.divider}`,
 		[theme.breakpoints.down("sm")]: {
 			flexWrap: "wrap",
-			height: 'max-content'
+			padding: "8px 10px",
+			gap: 6,
+		},
+	},
+	back: {
+		display: "none",
+		[theme.breakpoints.down("sm")]: {
+			display: "inline-flex",
 		},
 	},
 }));
@@ -25,39 +36,21 @@ const TicketHeader = ({ loading, children }) => {
 	const classes = useStyles();
 	const history = useHistory();
 
-	const handleBack = () => {
-
-		history.push("/tickets");
-	};
-
-	// useEffect(() => {
-	// 	const handleKeyDown = (event) => {
-	// 		if (event.key === "Escape") {
-	// 			handleBack();
-	// 		}
-	// 	};
-	// 	document.addEventListener("keydown", handleKeyDown);
-	// 	return () => {
-	// 		document.removeEventListener("keydown", handleKeyDown);
-	// 	};
-	// }, [history]);
+	if (loading) {
+		return <TicketHeaderSkeleton />;
+	}
 
 	return (
-		<>
-			{loading ? (
-				<TicketHeaderSkeleton />
-			) : (
-				<Card
-					square
-					className={classes.ticketHeader}
-				>
-					<Button color="primary" onClick={handleBack}>
-						<ArrowBackIos />
-					</Button>
-					{children}
-				</Card>
-			)}
-		</>
+		<header className={classes.ticketHeader}>
+			<IconButton
+				className={classes.back}
+				aria-label="Voltar para a lista"
+				onClick={() => history.push("/tickets")}
+			>
+				<ArrowBackIcon />
+			</IconButton>
+			{children}
+		</header>
 	);
 };
 

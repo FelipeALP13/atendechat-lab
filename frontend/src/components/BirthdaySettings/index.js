@@ -207,14 +207,16 @@ const BirthdaySettings = () => {
   const renderMessagePreview = (message, type) => {
     if (!message) return null;
 
-    let previewMessage = message;
-    previewMessage = previewMessage.replace(
-      /{nome}/g, 
-      `<span class="${classes.variableChip}">João Silva</span>`
-    );
-    previewMessage = previewMessage.replace(
-      /{idade}/g, 
-      `<span class="${classes.variableChip}">30</span>`
+    // Elementos React: o texto digitado nunca é interpretado como HTML.
+    const samples = { "{nome}": "João Silva", "{idade}": "30" };
+    const preview = message.split(/({nome}|{idade})/g).map((part, index) =>
+      samples[part] ? (
+        <span key={index} className={classes.variableChip}>
+          {samples[part]}
+        </span>
+      ) : (
+        part
+      )
     );
 
     return (
@@ -222,10 +224,7 @@ const BirthdaySettings = () => {
         <Typography variant="caption" color="textSecondary">
           Pré-visualização:
         </Typography>
-        <Typography 
-          variant="body2" 
-          dangerouslySetInnerHTML={{ __html: previewMessage }}
-        />
+        <Typography variant="body2">{preview}</Typography>
       </Box>
     );
   };
@@ -240,10 +239,6 @@ const BirthdaySettings = () => {
 
   return (
     <Box className={classes.root}>
-      <Typography variant="h4" gutterBottom>
-        🎂 Configurações de Aniversário
-      </Typography>
-
       {/* Configurações de Usuários */}
       <Paper className={classes.paper}>
         <Box display="flex" alignItems="center" justifyContent="space-between">

@@ -5,6 +5,7 @@ import { Stepper, Step, StepLabel, Typography, Paper, Grid } from '@material-ui/
 import { format, parseISO } from 'date-fns';
 import api from '../../services/api';
 import toastError from "../../errors/toastError";
+import { describeSupportLog } from "../../helpers/support";
 
 const ShowTicketLogModal = ({ isOpen, handleClose, ticketId }) => {
   const [activeStep, setActiveStep] = useState(0);
@@ -55,7 +56,12 @@ const ShowTicketLogModal = ({ isOpen, handleClose, ticketId }) => {
               {logs.map((log, index) => (
                 <Step key={index}>
                   <StepLabel>
-                    {`${log.type === 'access' ||
+                    {describeSupportLog(log.type)
+                      ? `${log?.user?.name || ""} ${describeSupportLog(log.type)} - ${format(
+                          parseISO(log?.createdAt),
+                          'dd/MM/yyyy HH:mm'
+                        )}`
+                      : `${log.type === 'access' ||
                       log.type === 'transfered' ||
                       log.type === 'open' || log.type === 'pending' || log.type === "closed" || log.type === "reopen"
                       ? log?.user?.name

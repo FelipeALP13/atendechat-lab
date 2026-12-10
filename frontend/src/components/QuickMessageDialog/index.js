@@ -660,7 +660,6 @@ const QuickMessageDialog = ({ open, onClose, quickemessageId, reload }) => {
                                 {isEditingMedia && (
                                   <Button
                                     variant="outlined"
-                                    color="secondary"
                                     onClick={handleCancelEdit}
                                     disabled={isSubmitting}
                                   >
@@ -858,7 +857,6 @@ const QuickMessageDialog = ({ open, onClose, quickemessageId, reload }) => {
                 <DialogActions>
                   <Button
                     onClick={handleClose}
-                    color="secondary"
                     disabled={isSubmitting}
                     variant="outlined"
                   >

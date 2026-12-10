@@ -314,7 +314,6 @@ const FilesModal = ({ open, onClose, fileListId, reload }) => {
                             <DialogActions>
                                 <Button
                                     onClick={handleClose}
-                                    color="secondary"
                                     disabled={isSubmitting}
                                     variant="outlined"
                                 >

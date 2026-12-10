@@ -39,6 +39,7 @@ import { alpha } from "@material-ui/core/styles";
 
 import api from "../../services/api";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import ContactModal from "../../components/ContactModal";
 import ConfirmationModal from "../../components/ConfirmationModal/";
 import ContactDeleteConfirmModal from "../../components/ContactDeleteConfirmModal";
@@ -1004,6 +1005,9 @@ const Contacts = () => {
                 );
               })}
               {loading && <TableRowSkeleton avatar columns={9} />}
+              {!loading && contacts.length === 0 && (
+                <TableEmptyRow columns={9} title="Nenhum contato encontrado" hint="Adicione um contato, importe uma lista ou ajuste a busca." />
+              )}
             </>
           </TableBody>
         </Table>

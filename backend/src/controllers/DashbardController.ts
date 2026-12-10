@@ -84,12 +84,16 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
   }
 };
 
+const isIsoDate = (value: unknown): boolean =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+
 export const reportsUsers = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const { initialDate, finalDate, companyId } = req.query as IndexQuery;
+    const { initialDate, finalDate } = req.query as IndexQuery;
+    const { companyId } = req.user;
     
-    if (!initialDate || !finalDate) {
-      throw new AppError('Datas inicial e final são obrigatórias', 400);
+    if (!isIsoDate(initialDate) || !isIsoDate(finalDate)) {
+      throw new AppError('Informe datas inicial e final no formato AAAA-MM-DD', 400);
     }
 
     const { data } = await TicketsAttendance({ initialDate, finalDate, companyId });
@@ -113,10 +117,11 @@ export const reportsUsers = async (req: Request, res: Response): Promise<Respons
 
 export const reportsDay = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const { initialDate, finalDate, companyId } = req.query as IndexQuery;
+    const { initialDate, finalDate } = req.query as IndexQuery;
+    const { companyId } = req.user;
     
-    if (!initialDate || !finalDate) {
-      throw new AppError('Datas inicial e final são obrigatórias', 400);
+    if (!isIsoDate(initialDate) || !isIsoDate(finalDate)) {
+      throw new AppError('Informe datas inicial e final no formato AAAA-MM-DD', 400);
     }
 
     const { count, data } = await TicketsDayService({ initialDate, finalDate, companyId });

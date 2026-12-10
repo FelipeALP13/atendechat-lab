@@ -139,7 +139,8 @@ const useStyles = makeStyles(theme => ({
   root: {
     display: "flex",
     flexDirection: "column",
-    height: "100vh",
+    // altura da área abaixo da barra do topo, não a da janela
+    height: "100%",
     overflow: "hidden",
     backgroundColor: theme.palette.background.default
   },
@@ -254,7 +255,7 @@ const useStyles = makeStyles(theme => ({
     }
   },
   addFab: {
-    position: "fixed",
+    position: "absolute",
     bottom: theme.spacing(2),
     left: theme.spacing(2),
     zIndex: 1400,
@@ -339,7 +340,7 @@ const useStyles = makeStyles(theme => ({
   },
   // Mobile controls
   mobileControls: {
-    position: "fixed",
+    position: "absolute",
     bottom: 80,
     left: theme.spacing(2),
     display: "flex",
@@ -1592,7 +1593,7 @@ export const FlowBuilderConfig = () => {
             style={{
               //backgroundImage: `url(${imgBackground})`,
               //backgroundSize: "cover"
-              backgroundColor: "#F8F9FA"
+              backgroundColor: theme.palette.background.default
             }}
             edgeTypes={edgeTypes}
             variant={"cross"}
@@ -1604,13 +1605,23 @@ export const FlowBuilderConfig = () => {
             <Controls />
             <MiniMap />
             <Background variant="dots" gap={12} size={-1} />
+            {/* Dentro do ReactFlow: os botões de zoom usam o contexto dele */}
+            {isMobile && <MobileControls />}
           </ReactFlow>
+
+          {/* Botão de adicionar blocos em telas menores */}
+          {isMobile && (
+            <Fab
+              color="secondary"
+              className={classes.addFab}
+              onClick={() => setBottomSheetOpen(true)}
+            >
+              <AddIcon />
+            </Fab>
+          )}
 
         </div>
       </div>
-
-      {/* Mobile Controls */}
-      {isMobile && <MobileControls />}
 
       {/* Botão Salvar - agora posicionado acima dos quickActions */}
       <Fab
@@ -1627,17 +1638,6 @@ export const FlowBuilderConfig = () => {
 
       {/* Bottom Sheet Mobile */}
       {isMobile && <BottomSheetContent />}
-
-      {/* FAB Adicionar - só em mobile */}
-      {isMobile && (
-        <Fab
-          color="secondary"
-          className={classes.addFab}
-          onClick={() => setBottomSheetOpen(true)}
-        >
-          <AddIcon />
-        </Fab>
-      )}
 
       {/* Click Away Listener para Bottom Sheet */}
       {isMobile && bottomSheetOpen && (

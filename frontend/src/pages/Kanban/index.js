@@ -14,6 +14,7 @@ import MainHeader from '../../components/MainHeader';
 import MainHeaderButtonsWrapper from '../../components/MainHeaderButtonsWrapper';
 import Title from '../../components/Title';
 import KanbanBoard from './KanbanBoard';
+import { salesEnabled } from '../../config';
 
 const useStyles = makeStyles(theme => ({
   mainPaper: {
@@ -306,7 +307,7 @@ const Kanban = () => {
             >
               <option value="ticketNumber">Número do Ticket</option>
               <option value="lastMessageTime">Última Mensagem</option>
-              <option value="valorDesc">Valor (maior para menor)</option>
+              {salesEnabled() && <option value="valorDesc">Valor (maior para menor)</option>}
             </Select>
           </FormControl>
           <TextField

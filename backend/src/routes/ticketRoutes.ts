@@ -1,7 +1,9 @@
 import express from "express";
 import isAuth from "../middleware/isAuth";
+import { owns } from "../middleware/sameCompany";
 
 import * as TicketController from "../controllers/TicketController";
+import salesFeature from "../middleware/salesFeature";
 
 const ticketRoutes = express.Router();
 
@@ -15,7 +17,7 @@ ticketRoutes.post(
   TicketController.triggerFlow
 );
 
-ticketRoutes.get("/tickets-log/:ticketId", isAuth, TicketController.showLog);
+ticketRoutes.get("/tickets-log/:ticketId", isAuth, owns("ticket", "params.ticketId"), TicketController.showLog);
 
 ticketRoutes.get("/ticket/kanban", isAuth, TicketController.kanban);
 
@@ -23,13 +25,14 @@ ticketRoutes.get("/ticketreport/reports", isAuth, TicketController.report);
 
 ticketRoutes.get(
   "/ticketreport/vendas",
+  salesFeature,
   isAuth,
   TicketController.relatorioVendas
 );
 
 ticketRoutes.get("/tickets/u/:uuid", isAuth, TicketController.showFromUUID);
 
-ticketRoutes.post("/tickets", isAuth, TicketController.store);
+ticketRoutes.post("/tickets", isAuth, owns("contact", "body.contactId"), TicketController.store);
 
 ticketRoutes.put("/tickets/:ticketId", isAuth, TicketController.update);
 

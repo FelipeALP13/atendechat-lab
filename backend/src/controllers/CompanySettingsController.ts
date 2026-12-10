@@ -6,6 +6,9 @@
  * @param:companyId
  */
 import { Request, Response } from "express";
+import AppError from "../errors/AppError";
+import User from "../models/User";
+import { isAdminPerson } from "../helpers/access";
 import FindCompanySettingsService from "../services/CompaniesSettings/FindCompanySettingsService";
 import UpdateCompanySettingsService from "../services/CompaniesSettings/UpdateCompanySettingService";
 import FindCompanySettingOneService from "../services/CompaniesSettings/FindCompanySettingOneService";
@@ -52,6 +55,10 @@ export const update = async(
 ): Promise<Response> => {
   const {  column, data } = req.body as IndexGetCompanySettingQuery;
   const { companyId } = req.user;
+
+  if (!isAdminPerson(await User.findByPk(req.user.id))) {
+    throw new AppError("ERR_NO_PERMISSION", 403);
+  }
 
   const result = await UpdateCompanySettingsService({
     companyId,

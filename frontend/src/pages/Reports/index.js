@@ -16,6 +16,7 @@ import * as XLSX from "xlsx";
 
 import api from "../../services/api";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 
 import { i18n } from "../../translate/i18n";
 import MainHeader from "../../components/MainHeader";
@@ -64,6 +65,7 @@ import Autocomplete, {
   createFilterOptions,
 } from "@material-ui/lab/Autocomplete";
 import { Field } from "formik";
+import { salesEnabled } from "../../config";
 
 const useStyles = makeStyles((theme) => ({
   mainContainer: {
@@ -78,7 +80,7 @@ const useStyles = makeStyles((theme) => ({
   mainPaper: {
     flex: 1,
     marginTop: 40,
-    borderRadius: 20,
+    borderRadius: 12,
     border: "0px !important",
     marginBottom: 40,
     overflow: "hidden",
@@ -251,6 +253,7 @@ const Reports = () => {
           HoraFechamento: closedAtFormatted.time,
           TempoDeAtendimento: formatSupportTime(ticket.supportTime),
           nps: ticket.NPS || "",
+          ...(salesEnabled() && {
           ValorDaVenda:
             ticket.valorVenda !== undefined && ticket.valorVenda !== null
               ? ticket.valorVenda
@@ -262,6 +265,7 @@ const Reports = () => {
               : ticket.finalizadoComVenda === false
               ? "Não"
               : "-",
+          }),
         };
       });
 
@@ -369,9 +373,13 @@ const Reports = () => {
           translations.columns.closeTime,
           translations.columns.supportTime,
           translations.columns.nps,
-          translations.columns.valorVenda,
-          translations.columns.motivoNaoVenda,
-          translations.columns.finalizadoComVenda,
+          ...(salesEnabled()
+            ? [
+                translations.columns.valorVenda,
+                translations.columns.motivoNaoVenda,
+                translations.columns.finalizadoComVenda,
+              ]
+            : []),
         ],
       ]);
 
@@ -755,9 +763,13 @@ const Reports = () => {
               <TableCell align="center">
                 {i18n.t("reports.table.NPS")}
               </TableCell>
-              <TableCell align="center">Valor da Venda</TableCell>
-              <TableCell align="center">Motivo da Não Venda</TableCell>
-              <TableCell align="center">Finalizado com Venda</TableCell>
+              {salesEnabled() && (
+                <>
+                  <TableCell align="center">Valor da Venda</TableCell>
+                  <TableCell align="center">Motivo da Não Venda</TableCell>
+                  <TableCell align="center">Finalizado com Venda</TableCell>
+                </>
+              )}
               <TableCell align="center">
                 {i18n.t("reports.table.actions")}
               </TableCell>
@@ -781,6 +793,8 @@ const Reports = () => {
                   <TableCell align="center">{ticket?.closedAt}</TableCell>
                   <TableCell align="center">{ticket?.supportTime}</TableCell>
                   <TableCell align="center">{ticket?.NPS}</TableCell>
+                  {salesEnabled() && (
+                    <>
                   <TableCell align="center">
                     {ticket?.valorVenda !== undefined &&
                     ticket?.valorVenda !== null
@@ -797,6 +811,8 @@ const Reports = () => {
                       ? "Não"
                       : "-"}
                   </TableCell>
+                    </>
+                  )}
                   <TableCell align="center">
                     <Typography
                       noWrap
@@ -838,6 +854,9 @@ const Reports = () => {
                 </TableRow>
               ))}
               {loading && <TableRowSkeleton avatar columns={3} />}
+              {!loading && !tickets.length && (
+                <TableEmptyRow columns={16} title="Nenhum atendimento para mostrar" hint="Ajuste os filtros e clique em Aplicar Filtro." />
+              )}
             </>
           </TableBody>
         </Table>

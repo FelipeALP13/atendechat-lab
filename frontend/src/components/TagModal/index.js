@@ -555,7 +555,6 @@ const TagModal = ({ open, onClose, tagId, kanban }) => {
 							<DialogActions>
 								<Button
 									onClick={handleClose}
-									color="secondary"
 									disabled={isSubmitting}
 									variant="outlined"
 								>

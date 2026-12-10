@@ -275,7 +275,7 @@ const QuickMessageModal = ({ open, onClose, onSelect, companyId, userId }) => {
             </DialogContent>
 
             <DialogActions>
-                <Button onClick={handleClose} color="secondary">
+                <Button onClick={handleClose}>
                     {i18n.t("quickMessages.buttons.cancel")}
                 </Button>
             </DialogActions>

@@ -237,7 +237,7 @@ const FinalizacaoVendaModal = ({ open, onClose, ticket, onFinalizar }) => {
         </DialogContent>
       )}
       <DialogActions>
-        <Button onClick={handleClose} color="secondary" disabled={loading}>
+        <Button onClick={handleClose} disabled={loading}>
           Cancelar
         </Button>
         <Button

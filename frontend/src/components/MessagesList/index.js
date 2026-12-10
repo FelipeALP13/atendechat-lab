@@ -49,343 +49,316 @@ import { downloadResource } from "../../utils";
 import Template from "./templates";
 import { usePdfViewer } from "../../hooks/usePdfViewer";
 
-const useStyles = makeStyles((theme) => ({
-  messagesListWrapper: {
-    overflow: "hidden",
-    position: "relative",
-    display: "flex",
-    flexDirection: "column",
-    flexGrow: 1,
-    width: "100%",
-    minWidth: 300,
-    minHeight: 200,
-  },
-
-  currentTick: {
-    alignItems: "center",
-    textAlign: "center",
-    alignSelf: "center",
-    width: "95%",
-    backgroundColor: theme.palette.primary.main,
-    margin: "10px",
-    borderRadius: "10px",
-    boxShadow: "1px 5px 10px #b3b3b3",
-  },
-
-  currentTicktText: {
-    color: theme.palette.primary,
-    fontWeight: 'bold',
-    padding: 8,
-    alignSelf: "center",
-    marginLeft: "0px",
-  },
-
-  messagesList: {
-    backgroundImage: theme.mode === 'light' ? `url(${whatsBackground})` : `url(${whatsBackgroundDark})`,
-    backgroundColor: theme.mode === 'light' ? "transparent" : "#0b0b0d",
-    display: "flex",
-    flexDirection: "column",
-    flexGrow: 1,
-    padding: "20px 20px 30px 20px",
-    overflowY: "scroll",
-    ...theme.scrollbarStyles,
-  },
-  dragElement: {
-    background: 'rgba(255, 255, 255, 0.8)',
-    position: "absolute",
-    width: "100%",
-    height: "100%",
-    zIndex: 999999,
-    textAlign: "center",
-    fontSize: "3em",
-    border: "5px dashed #333",
-    color: '#333',
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center"
-  },
-  circleLoading: {
-    color: blue[500],
-    position: "absolute",
-    opacity: "70%",
-    top: 0,
-    left: "50%",
-    marginTop: 12,
-  },
-
-  messageLeft: {
-    marginRight: 20,
-    marginTop: 2,
+const useStyles = makeStyles((theme) => {
+  const dark = theme.mode === "dark";
+  const primary = theme.palette.primary.main;
+  const bubbleBase = {
+    marginTop: 4,
     minWidth: 100,
-    maxWidth: 600,
+    maxWidth: "min(620px, 72%)",
     height: "auto",
     display: "block",
     position: "relative",
+    whiteSpace: "pre-wrap",
+    fontSize: 14,
+    lineHeight: 1.45,
+    padding: "8px 10px 4px",
+    borderRadius: 18,
     "&:hover #messageActionsButton": {
       display: "flex",
       position: "absolute",
-      top: 0,
-      right: 0,
+      top: 2,
+      right: 2,
     },
-
-    whiteSpace: "pre-wrap",
-    backgroundColor: theme.mode === 'light' ? "#ffffff" : "#202c33",
-    color: theme.mode === 'light' ? "#303030" : "#ffffff",
-    alignSelf: "flex-start",
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 8,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-    paddingLeft: 5,
-    paddingRight: 5,
-    paddingTop: 5,
-    paddingBottom: 0,
-    boxShadow: theme.mode === 'light' ? "0 1px 1px #b3b3b3" : "0 1px 1px #000000"
-  },
-
-  quotedContainerLeft: {
-    margin: "-3px -80px 6px -6px",
-    overflow: "hidden",
-    backgroundColor: theme.mode === 'light' ? "#f0f0f0" : "#1d282f",
-    borderRadius: "7.5px",
-    display: "flex",
-    position: "relative",
-  },
-
-  quotedMsg: {
-    padding: 10,
-    maxWidth: 300,
-    height: "auto",
-    display: "block",
-    whiteSpace: "pre-wrap",
-    overflow: "hidden",
-  },
-
-  quotedSideColorLeft: {
-    flex: "none",
-    width: "4px",
-    backgroundColor: "#388aff",
-  },
-
-  messageRight: {
-    marginLeft: 20,
-    marginTop: 2,
-    minWidth: 100,
-    maxWidth: 600,
-    height: "auto",
-    display: "block",
-    position: "relative",
-    "&:hover #messageActionsButton": {
+  };
+  return {
+    messagesListWrapper: {
+      overflow: "hidden",
+      position: "relative",
       display: "flex",
-      position: "absolute",
-      top: 0,
-      right: 0,
+      flexDirection: "column",
+      flexGrow: 1,
+      width: "100%",
+      minWidth: 300,
+      minHeight: 200,
     },
-    whiteSpace: "pre-wrap",
-    backgroundColor: theme.mode === 'light' ? "#dcf8c6" : "#005c4b",
-    color: theme.mode === 'light' ? "#303030" : "#ffffff",
-    alignSelf: "flex-end",
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 0,
-    paddingLeft: 5,
-    paddingRight: 5,
-    paddingTop: 5,
-    paddingBottom: 0,
-    boxShadow: theme.mode === 'light' ? "0 1px 1px #b3b3b3" : "0 1px 1px #000000"
-  },
 
-  messageRightPrivate: {
-    marginLeft: 20,
-    marginTop: 2,
-    minWidth: 100,
-    maxWidth: 600,
-    height: "auto",
-    display: "block",
-    position: "relative",
-    "&:hover #messageActionsButton": {
+    currentTick: {
+      alignItems: "center",
+      textAlign: "center",
+      alignSelf: "center",
+      backgroundColor: dark ? "rgba(255,255,255,.06)" : "#f0f1f5",
+      margin: "16px 10px",
+      borderRadius: 999,
+      padding: "0 6px",
+    },
+
+    currentTicktText: {
+      color: theme.palette.text.secondary,
+      fontSize: 11,
+      fontWeight: 600,
+      padding: "5px 10px",
+      alignSelf: "center",
+      marginLeft: "0px",
+    },
+
+    messagesList: {
+      background: theme.palette.background.default,
       display: "flex",
-      position: "absolute",
-      top: 0,
-      right: 0,
+      flexDirection: "column",
+      flexGrow: 1,
+      padding: "24px max(24px, 4vw) 24px",
+      overflowY: "auto",
+      ...theme.scrollbarStylesSoft,
     },
-    whiteSpace: "pre-wrap",
-    backgroundColor: "#F0E68C",
-    color: "#303030",
-    alignSelf: "flex-end",
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 0,
-    paddingLeft: 5,
-    paddingRight: 5,
-    paddingTop: 5,
-    paddingBottom: 0,
-    boxShadow: theme.mode === 'light' ? "0 1px 1px #b3b3b3" : "0 1px 1px #000000"
-  },
+    dragElement: {
+      background: dark ? "rgba(15,16,32,.88)" : "rgba(255,255,255,.88)",
+      position: "absolute",
+      width: "100%",
+      height: "100%",
+      zIndex: 999999,
+      textAlign: "center",
+      fontSize: "1.6em",
+      fontWeight: 700,
+      border: `3px dashed ${primary}`,
+      borderRadius: 12,
+      color: primary,
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    circleLoading: {
+      color: primary,
+      position: "absolute",
+      opacity: "70%",
+      top: 0,
+      left: "50%",
+      marginTop: 12,
+    },
 
-  quotedContainerRight: {
-    margin: "-3px -80px 6px -6px",
-    overflowY: "hidden",
-    backgroundColor: theme.mode === 'light' ? "#cfe9ba" : "#025144",
-    borderRadius: "7.5px",
-    display: "flex",
-    position: "relative",
-  },
+    messageLeft: {
+      ...bubbleBase,
+      marginRight: 20,
+      alignSelf: "flex-start",
+      backgroundColor: dark ? theme.palette.background.paper : "#ffffff",
+      color: theme.palette.text.primary,
+      border: `1px solid ${dark ? "rgba(255,255,255,.06)" : "#eceef3"}`,
+      borderTopLeftRadius: 5,
+      boxShadow: dark ? "none" : "0 3px 12px rgba(34,36,58,.055)",
+    },
 
-  quotedMsgRight: {
-    padding: 10,
-    maxWidth: 300,
-    height: "auto",
-    whiteSpace: "pre-wrap",
-  },
+    quotedContainerLeft: {
+      margin: "-2px -80px 6px -4px",
+      overflow: "hidden",
+      backgroundColor: dark ? "rgba(255,255,255,.05)" : "#f4f5f8",
+      borderRadius: 10,
+      display: "flex",
+      position: "relative",
+    },
 
-  quotedSideColorRight: {
-    flex: "none",
-    width: "4px",
-    backgroundColor: "#35cd96",
-  },
+    quotedMsg: {
+      padding: 10,
+      maxWidth: 300,
+      height: "auto",
+      display: "block",
+      whiteSpace: "pre-wrap",
+      overflow: "hidden",
+      fontSize: 13,
+    },
 
-  messageActionsButton: {
-    display: "none",
-    position: "relative",
-    color: "#999",
-    zIndex: 1,
-    backgroundColor: "inherit",
-    opacity: "90%",
-    "&:hover, &.Mui-focusVisible": { backgroundColor: "inherit" },
-  },
+    quotedSideColorLeft: {
+      flex: "none",
+      width: "4px",
+      backgroundColor: "#68b9ff",
+    },
 
-  messageContactName: {
-    display: "flex",
-    color: "#6bcbef",
-    fontWeight: 500,
-  },
+    messageRight: {
+      ...bubbleBase,
+      marginLeft: 20,
+      alignSelf: "flex-end",
+      background: `linear-gradient(135deg, ${primary}, color-mix(in srgb, ${primary} 72%, #1c1060))`,
+      color: "#fff",
+      borderBottomRightRadius: 6,
+      // Tudo dentro do balão colorido precisa continuar legível.
+      "& a, & strong, & em, & p, & li": { color: "#fff" },
+      "& $timestamp": { color: "rgba(255,255,255,.82)", opacity: 1 },
+      "& $messageContactName": { color: "#fff" },
+      "& $quotedContainerRight": { backgroundColor: "rgba(255,255,255,.16)" },
+      "& $quotedSideColorRight": { backgroundColor: "#fff" },
+      "& $ackDoneAllIcon": { color: "#9fe3ff" },
+      "& $downloadMedia": { color: "#fff" },
+      "& $downloadMedia .MuiButton-root": { color: "#fff", borderColor: "rgba(255,255,255,.6)", background: "transparent" },
+    },
 
-  textContentItem: {
-    overflowWrap: "break-word",
-    padding: "3px 80px 6px 6px",
-  },
+    messageRightPrivate: {
+      ...bubbleBase,
+      marginLeft: 20,
+      alignSelf: "flex-end",
+      maxWidth: "min(680px, 84%)",
+      backgroundColor: dark ? "rgba(229,162,26,.14)" : "#fff6d9",
+      color: dark ? "#f3dc9c" : "#614f18",
+      border: `1px dashed ${dark ? "rgba(229,162,26,.5)" : "#e9cb66"}`,
+      borderTopRightRadius: 5,
+    },
 
-  textContentItemDeleted: {
-    fontStyle: "italic",
-    color: "rgba(0, 0, 0, 0.36)",
-    overflowWrap: "break-word",
-    padding: "3px 80px 6px 6px",
-  },
+    quotedContainerRight: {
+      margin: "-2px -80px 6px -4px",
+      overflowY: "hidden",
+      backgroundColor: dark ? "rgba(255,255,255,.06)" : "rgba(255,255,255,.6)",
+      borderRadius: 10,
+      display: "flex",
+      position: "relative",
+    },
 
-  messageMedia: {
-    // ✅ CORREÇÃO: objectFit removido para vídeos funcionarem melhor
-    // objectFit: "cover", // Removido pois pode causar problemas em vídeos
-    width: 400,
-    height: "auto",
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-    // ✅ CORREÇÃO: Adicionar estilos específicos para vídeo
-    "&[controls]": {
-      objectFit: "contain", // Para vídeos, usar contain em vez de cover
-    }
-  },
+    quotedMsgRight: {
+      padding: 10,
+      maxWidth: 300,
+      height: "auto",
+      whiteSpace: "pre-wrap",
+      fontSize: 13,
+    },
 
-  timestamp: {
-    fontSize: 11,
-    position: "absolute",
-    bottom: 0,
-    right: 5,
-    color: "#999",
-  },
+    quotedSideColorRight: {
+      flex: "none",
+      width: "4px",
+      backgroundColor: primary,
+    },
 
-  forwardMessage: {
-    fontSize: 12,
-    fontStyle: "italic",
-    position: "absolute",
-    top: 0,
-    left: 5,
-    color: "#999",
-    display: "flex",
-    alignItems: "center"
-  },
+    messageActionsButton: {
+      display: "none",
+      position: "relative",
+      color: theme.palette.text.secondary,
+      zIndex: 1,
+      padding: 2,
+      borderRadius: 8,
+      backgroundColor: dark ? "rgba(24,26,46,.9)" : "rgba(255,255,255,.9)",
+      "&:hover, &.Mui-focusVisible": {
+        backgroundColor: dark ? "rgba(24,26,46,1)" : "#fff",
+      },
+    },
 
-  dailyTimestamp: {
-    alignItems: "center",
-    textAlign: "center",
-    alignSelf: "center",
-    width: "110px",
-    backgroundColor: "#e1f3fb",
-    margin: "10px",
-    borderRadius: "10px",
-    boxShadow: "0 1px 1px #b3b3b3",
-  },
+    messageContactName: {
+      display: "flex",
+      color: primary,
+      fontWeight: 700,
+      fontSize: 12,
+      marginBottom: 2,
+    },
 
-  dailyTimestampText: {
-    color: "#808888",
-    padding: 8,
-    alignSelf: "center",
-    marginLeft: "0px",
-  },
+    textContentItem: {
+      overflowWrap: "break-word",
+      padding: "2px 70px 6px 2px",
+    },
 
-  ackIcons: {
-    fontSize: 18,
-    verticalAlign: "middle",
-    marginLeft: 4,
-  },
+    textContentItemDeleted: {
+      fontStyle: "italic",
+      color: theme.palette.text.secondary,
+      overflowWrap: "break-word",
+      padding: "2px 70px 6px 2px",
+    },
 
-  deletedIcon: {
-    fontSize: 18,
-    verticalAlign: "middle",
-    marginRight: 4,
-  },
+    messageMedia: {
+      width: 400,
+      maxWidth: "100%",
+      height: "auto",
+      borderRadius: 10,
+      "&[controls]": {
+        objectFit: "contain",
+      },
+    },
 
-  ackDoneAllIcon: {
-    color: blue[500],
-    fontSize: 18,
-    verticalAlign: "middle",
-    marginLeft: 4,
-  },
+    timestamp: {
+      fontSize: 10,
+      position: "absolute",
+      bottom: 3,
+      right: 8,
+      color: theme.palette.text.secondary,
+      opacity: 0.85,
+      display: "flex",
+      alignItems: "center",
+    },
 
-  ackPlayedIcon: {
-    color: green[500],
-    fontSize: 18,
-    verticalAlign: "middle",
-    marginLeft: 4,
-  },
-  downloadMedia: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "inherit",
-    padding: 10,
-    color: theme.mode === "light" ? theme.palette.light : theme.palette.dark,
-  },
+    forwardMessage: {
+      fontSize: 11,
+      fontStyle: "italic",
+      position: "absolute",
+      top: 2,
+      left: 8,
+      color: theme.palette.text.secondary,
+      display: "flex",
+      alignItems: "center",
+    },
 
-  messageCenter: {
-    marginTop: 5,
-    alignItems: "center",
-    verticalAlign: "center",
-    alignContent: "center",
-    backgroundColor: "#E1F5FEEB",
-    fontSize: "12px",
-    minWidth: 100,
-    maxWidth: 270,
-    color: "#272727",
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 8,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-    paddingLeft: 5,
-    paddingRight: 5,
-    paddingTop: 5,
-    paddingBottom: 0,
-    boxShadow: "0 1px 1px #b3b3b3",
-  },
+    dailyTimestamp: {
+      alignItems: "center",
+      textAlign: "center",
+      alignSelf: "center",
+      backgroundColor: dark ? "rgba(255,255,255,.06)" : "#eef0f4",
+      margin: "14px 10px 10px",
+      borderRadius: 999,
+      padding: "0 4px",
+    },
 
-  deletedMessage: {
-    color: '#f55d65'
-  }
-}));
+    dailyTimestampText: {
+      color: theme.palette.text.secondary,
+      fontSize: 11,
+      fontWeight: 700,
+      padding: "5px 10px",
+      alignSelf: "center",
+      marginLeft: "0px",
+    },
+
+    ackIcons: {
+      fontSize: 15,
+      verticalAlign: "middle",
+      marginLeft: 3,
+    },
+
+    deletedIcon: {
+      fontSize: 16,
+      verticalAlign: "middle",
+      marginRight: 4,
+    },
+
+    ackDoneAllIcon: {
+      color: "#3a9bf0",
+      fontSize: 15,
+      verticalAlign: "middle",
+      marginLeft: 3,
+    },
+
+    ackPlayedIcon: {
+      color: "var(--success)",
+      fontSize: 15,
+      verticalAlign: "middle",
+      marginLeft: 3,
+    },
+    downloadMedia: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "inherit",
+      padding: 10,
+      color: theme.palette.text.primary,
+    },
+
+    messageCenter: {
+      marginTop: 6,
+      alignSelf: "center",
+      backgroundColor: dark ? "rgba(255,255,255,.06)" : "#f0f1f5",
+      fontSize: "12px",
+      minWidth: 100,
+      maxWidth: 360,
+      color: theme.palette.text.secondary,
+      borderRadius: 12,
+      padding: "6px 10px 2px",
+    },
+
+    deletedMessage: {
+      color: "var(--danger)",
+    },
+  };
+});
 
 const reducer = (state, action) => {
   if (action.type === "LOAD_MESSAGES") {

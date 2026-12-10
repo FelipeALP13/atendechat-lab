@@ -1,16 +1,5 @@
-// Ajustes de tipagem e dependências para evitar erros de compilação
-declare const process: any;
-declare module "crypto";
-const cryptoMod: any = (() => {
-  try {
-    // carrega crypto de forma dinâmica, evitando erro de tipagem em ambientes sem @types/node
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    return require("crypto");
-  } catch {
-    return null;
-  }
-})();
 import Whatsapp from "../models/Whatsapp";
+import { acceptsMetaWebhook } from "../helpers/metaSignature";
 import { handleMessage } from "../services/FacebookServices/facebookMessageListener";
 // import { handleMessage } from "../services/FacebookServices/facebookMessageListener";
 
@@ -37,15 +26,14 @@ export const webHook = async (
   res: any
 ): Promise<any> => {
   try {
-    // Verificação opcional de assinatura do webhook (X-Hub-Signature-256)
-    const appSecret = process.env.FACEBOOK_APP_SECRET;
-    const signatureHeader = (req.headers["x-hub-signature-256"] || "") as string;
-    if (cryptoMod && appSecret && signatureHeader && typeof (req as any).rawBody === "string") {
-      const expected =
-        "sha256=" + cryptoMod.createHmac("sha256", appSecret).update((req as any).rawBody).digest("hex");
-      if (expected !== signatureHeader) {
-        return res.status(403).json({ message: "Invalid signature" });
-      }
+    const accepted = acceptsMetaWebhook(
+      req.rawBody,
+      req.headers["x-hub-signature-256"] as string,
+      process.env.FACEBOOK_APP_SECRET,
+      process.env.NODE_ENV === "production"
+    );
+    if (!accepted) {
+      return res.status(403).json({ message: "Invalid signature" });
     }
 
     const { body } = req;

@@ -41,6 +41,7 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
   const { searchParam, pageNumber } = req.query as IndexQuery;
 
   const { ticketNotes, count, hasMore } = await ListTicketNotesService({
+    companyId: req.user.companyId,
     searchParam,
     pageNumber
   });
@@ -49,7 +50,9 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
 };
 
 export const list = async (req: Request, res: Response): Promise<Response> => {
-  const ticketNotes: TicketNote[] = await FindAllTicketNotesService();
+  const ticketNotes: TicketNote[] = await FindAllTicketNotesService(
+    req.user.companyId
+  );
 
   return res.status(200).json(ticketNotes);
 };

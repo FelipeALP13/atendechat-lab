@@ -24,6 +24,7 @@ import whatsappIcon from "../../assets/nopicture.png";
 import api from "../../services/api";
 import { i18n } from "../../translate/i18n";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import UserModal from "../../components/UserModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import toastError from "../../errors/toastError";
@@ -372,8 +373,8 @@ const renderProfileImage = (user) => {
               </Button>
               {loggedInUser.profile === "admin" && showInternalChat && (
                 <Button
-                  variant="contained"
-                  color="secondary"
+                  variant="outlined"
+                  color="primary"
                   onClick={handleBackfillChats}
                   disabled={loading}
                 >
@@ -469,7 +470,10 @@ const renderProfileImage = (user) => {
                       </TableCell>
                     </TableRow>
                   )}
-                </>
+                  {!loading && users.length === 0 && (
+                <TableEmptyRow columns={9} title="Nenhum usuário encontrado" hint="Ajuste a busca ou cadastre um usuário." />
+              )}
+            </>
               </TableBody>
             </Table>
             {loading && !loadingMore && (

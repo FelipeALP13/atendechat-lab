@@ -1,7 +1,9 @@
 import { Sequelize, Op } from "sequelize";
 import TicketNote from "../../models/TicketNote";
+import Ticket from "../../models/Ticket";
 
 interface Request {
+  companyId: number;
   searchParam?: string;
   pageNumber?: string;
 }
@@ -13,6 +15,7 @@ interface Response {
 }
 
 const ListTicketNotesService = async ({
+  companyId,
   searchParam = "",
   pageNumber = "1"
 }: Request): Promise<Response> => {
@@ -32,6 +35,9 @@ const ListTicketNotesService = async ({
 
   const { count, rows: ticketNotes } = await TicketNote.findAndCountAll({
     where: whereCondition,
+    include: [
+      { model: Ticket, as: "ticket", attributes: [], where: { companyId }, required: true }
+    ],
     limit,
     offset,
     order: [["createdAt", "DESC"]]

@@ -26,8 +26,10 @@ import {
   Pause,
 } from "@mui/icons-material";
 
+// Botão do MUI 4: o do MUI 5 não herda o tema e saía azul.
+import Button from "@material-ui/core/Button";
+
 import {
-  Button,
   CircularProgress,
   Stack,
   Box,
@@ -126,7 +128,7 @@ const useStyles = makeStyles((theme) => ({
     overflowY: "scroll",
     ...theme.scrollbarStyles,
     backgroundColor: theme.palette.background.paper,
-    borderRadius: 16,
+    borderRadius: 12,
     marginTop: theme.spacing(2),
     border: `1px solid ${theme.palette.divider}`,
   },
@@ -134,7 +136,7 @@ const useStyles = makeStyles((theme) => ({
   header: {
     backgroundColor: theme.palette.background.paper,
     boxShadow: theme.shadows[1],
-    borderRadius: 16,
+    borderRadius: 12,
     padding: theme.spacing(3),
     marginBottom: theme.spacing(3),
     border: `1px solid ${theme.palette.divider}`,
@@ -155,7 +157,7 @@ const useStyles = makeStyles((theme) => ({
   },
   searchContainer: {
     backgroundColor: theme.palette.background.paper,
-    borderRadius: 16,
+    borderRadius: 12,
     padding: theme.spacing(2),
     marginBottom: theme.spacing(3),
     boxShadow: theme.shadows[1],
@@ -190,7 +192,7 @@ const useStyles = makeStyles((theme) => ({
   },
   flowCard: {
     backgroundColor: theme.palette.background.paper,
-    borderRadius: 16,
+    borderRadius: 12,
     marginBottom: theme.spacing(2),
     border: `1px solid ${theme.palette.divider}`,
     transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -296,7 +298,7 @@ const useStyles = makeStyles((theme) => ({
     textAlign: 'center',
     padding: theme.spacing(6),
     backgroundColor: theme.palette.background.paper,
-    borderRadius: 16,
+    borderRadius: 12,
     border: `1px solid ${theme.palette.divider}`,
     [theme.breakpoints.down('sm')]: {
       padding: theme.spacing(4),
@@ -360,7 +362,7 @@ const useStyles = makeStyles((theme) => ({
     alignItems: 'center',
     minHeight: 200,
     backgroundColor: theme.palette.background.paper,
-    borderRadius: 16,
+    borderRadius: 12,
     border: `1px solid ${theme.palette.divider}`,
   },
   menu: {

@@ -284,7 +284,7 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
 // Update method também precisa ser atualizado
 export const update = async (req: Request, res: Response): Promise<Response> => {
   const { companyId } = req.user;
-  const { campaignId } = req.params;
+  const { id: campaignId } = req.params;
 
   const schema = Yup.object().shape({
     name: Yup.string().required(),
@@ -426,12 +426,20 @@ export const update = async (req: Request, res: Response): Promise<Response> => 
       throw new AppError("ERR_NO_CAMPAIGN_FOUND", 404);
     }
 
-    await campaign.update(processedData);
+    if (!["INATIVA", "PROGRAMADA", "CANCELADA"].includes(campaign.status)) {
+      throw new AppError("Só é permitido alterar campanha Inativa e Programada", 400);
+    }
+
+    await campaign.update({
+      ...processedData,
+      status: campaign.status === "INATIVA" ? "PROGRAMADA" : campaign.status
+    });
 
     console.log('[Campaign Update] Campanha atualizada:', campaign.id);
 
-    // Se for recorrente, recalcular próxima execução
-    if (campaign.isRecurring) {
+    // Se for recorrente, recalcular próxima execução.
+    // Cancelada fica de fora: o agendamento a devolveria para "PROGRAMADA".
+    if (campaign.isRecurring && campaign.status !== "CANCELADA") {
       console.log('[Campaign Update] Reconfigurando próxima execução para campanha recorrente');
       await RecurrenceService.scheduleNextExecution(campaign.id);
     }

@@ -146,7 +146,6 @@ const ContactListModal = ({ open, onClose, contactListId }) => {
               <DialogActions>
                 <Button
                   onClick={handleClose}
-                  color="secondary"
                   disabled={isSubmitting}
                   variant="outlined"
                 >

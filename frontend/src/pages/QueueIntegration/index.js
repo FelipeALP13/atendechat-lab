@@ -33,6 +33,7 @@ import MainHeader from "../../components/MainHeader";
 import MainHeaderButtonsWrapper from "../../components/MainHeaderButtonsWrapper";
 import Title from "../../components/Title";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import IntegrationModal from "../../components/QueueIntegrationModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
 
@@ -108,7 +109,7 @@ const useStyles = makeStyles((theme) => ({
 const QueueIntegration = () => {
   const classes = useStyles();
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [pageNumber, setPageNumber] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [selectedIntegration, setSelectedIntegration] = useState(null);
@@ -351,6 +352,9 @@ const QueueIntegration = () => {
                   ))}
                   {loading && <TableRowSkeleton columns={7} />}
                 </>
+                {!loading && !queueIntegration.length && (
+                  <TableEmptyRow columns={4} title="Nenhuma integração ainda" hint="Use Adicionar Projeto para criar a primeira." />
+                )}
               </TableBody>
             </Table>
           </Paper>

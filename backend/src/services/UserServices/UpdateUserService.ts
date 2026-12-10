@@ -4,6 +4,7 @@ import * as Yup from "yup";
 import AppError from "../../errors/AppError";
 import ShowUserService from "./ShowUserService";
 import Company from "../../models/Company";
+import { assertCanEditUser, isAdminPerson, personalFieldsOnly } from "../../helpers/access";
 import User from "../../models/User";
 
 interface UserData {
@@ -60,6 +61,8 @@ const UpdateUserService = async ({
   const user = await ShowUserService(userId, companyId);
 
   const requestUser = await User.findByPk(requestUserId);
+  assertCanEditUser(requestUser, user);
+  const isAdmin = isAdminPerson(requestUser);
 
   if (requestUser.super === false && userData.companyId !== companyId) {
     throw new AppError("O usuário não pertence à esta empresa");
@@ -81,7 +84,7 @@ const UpdateUserService = async ({
     password,
     profile,
     name,
-    queueIds = [],
+    queueIds,
     startWork,
     endWork,
     farewellMessage,
@@ -95,7 +98,7 @@ const UpdateUserService = async ({
     userClosePendingTicket,
     showDashboard,
     allowConnections,
-    defaultTicketsManagerWidth = 550,
+    defaultTicketsManagerWidth,
     allowRealTime,
     showContacts,
     showCampaign,
@@ -104,7 +107,7 @@ const UpdateUserService = async ({
     finalizacaoComValorVendaAtiva,
     birthDate,
     allowSeeMessagesInPendingTickets
-  } = userData;
+  } = (isAdmin ? userData : personalFieldsOnly(userData)) as UserData;
 
   try {
     await schema.validate({ 
@@ -134,7 +137,7 @@ const UpdateUserService = async ({
     }
   }
 
-  await user.update({
+  const changes = {
     email,
     password,
     profile,
@@ -142,7 +145,8 @@ const UpdateUserService = async ({
     startWork,
     endWork,
     farewellMessage,
-    whatsappId: whatsappId || null,
+    // Só o administrador troca (ou limpa) a conexão padrão.
+    whatsappId: isAdmin ? whatsappId || null : undefined,
     allTicket,
     defaultTheme,
     defaultMenu,
@@ -161,9 +165,14 @@ const UpdateUserService = async ({
     finalizacaoComValorVendaAtiva,
     birthDate: processedBirthDate,
     allowSeeMessagesInPendingTickets
-  });
+  };
 
-  await user.$set("queues", queueIds);
+  // Campo ausente fica como está (o Sequelize gravaria vazio).
+  await user.update(
+    Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined)) as any
+  );
+
+  if (isAdmin && queueIds) await user.$set("queues", queueIds);
 
   await user.reload();
 

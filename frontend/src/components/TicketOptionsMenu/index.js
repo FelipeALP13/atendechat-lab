@@ -14,6 +14,7 @@ import toastError from "../../errors/toastError";
 import { Can } from "../Can";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import ScheduleModal from "../ScheduleModal";
+import { saleClosing } from "../../helpers/saleClosing";
 
 const TicketOptionsMenu = ({ ticket, menuOpen, handleClose, anchorEl }) => {
   const [confirmationOpen, setConfirmationOpen] = useState(false);
@@ -132,7 +133,7 @@ const TicketOptionsMenu = ({ ticket, menuOpen, handleClose, anchorEl }) => {
           "finalizacaoComValorVendaAtiva:",
           user?.finalizacaoComValorVendaAtiva
         )}
-        {user?.finalizacaoComValorVendaAtiva === "true" ? (
+        {saleClosing(user) ? (
           <MenuItem onClick={handleOpenFinalizacaoVendaModal}>
             Finalizar com Valor de Venda
           </MenuItem>

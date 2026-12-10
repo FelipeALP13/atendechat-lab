@@ -826,7 +826,7 @@ const CampaignReport = () => {
               startIcon={<GetAppIcon />}
               onClick={exportToExcel}
               style={{
-                borderRadius: 20,
+                borderRadius: 12,
                 textTransform: 'none',
                 fontWeight: 'bold',
                 boxShadow: '0 4px 12px rgba(0,0,0,0.15)',

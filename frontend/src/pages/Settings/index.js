@@ -36,8 +36,8 @@ const useStyles = makeStyles((theme) => ({
     flex: 1,
   },
   tab: {
-    backgroundColor: theme.mode === "light" ? "#f2f2f2" : "#7f7f7f",
-    borderRadius: 4,
+    backgroundColor: theme.palette.tabHeaderBackground,
+    borderRadius: 12,
   },
   paper: {
     ...theme.scrollbarStyles,
@@ -156,13 +156,9 @@ const SettingsCustom = () => {
             >
               <Tab label={i18n.t("settings.tabs.options")} value={"options"} />
               {schedulesEnabled && <Tab label="Horários" value={"schedules"} />}
-              {user.profile === "admin" &&
-                user.finalizacaoComValorVendaAtiva && (
-                  <Tab
-                    label="Finalização do Atendimento"
-                    value={"finalizacao"}
-                  />
-                )}
+              {user.profile === "admin" && (
+                <Tab label="Categorias" value={"finalizacao"} />
+              )}
               {isSuper() ? (
                 <Tab
                   label={i18n.t("settings.tabs.companies")}

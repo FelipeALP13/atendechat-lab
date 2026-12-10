@@ -20,6 +20,9 @@ import LockOpenIcon from '@material-ui/icons/LockOpen';
 import Avatar from '@material-ui/core/Avatar';
 import formatSerializedId from '../../utils/formatSerializedId';
 import { i18n } from "../../translate/i18n";
+import { avatarGradient, initialsOf } from "../../utils/avatar";
+import ContactTimeline from "../ContactTimeline";
+import HighlightedText from "../HighlightedText";
 import ModalImageCors from "../ModalImageCors";
 import ContactDrawerSkeleton from "../ContactDrawerSkeleton";
 import MarkdownWrapper from "../MarkdownWrapper";
@@ -93,11 +96,10 @@ const useStyles = makeStyles(theme => ({
 		width: drawerWidth,
 		display: "flex",
 		flexDirection: "column",
-		borderTop: "1px solid rgba(0, 0, 0, 0.12)",
-		borderRight: "1px solid rgba(0, 0, 0, 0.12)",
-		borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
-		borderTopRightRadius: 4,
-		borderBottomRightRadius: 4,
+		border: `1px solid ${theme.palette.divider}`,
+		borderRadius: 22,
+		boxShadow: "none",
+		background: theme.palette.background.paper,
 		height: "100%",
 		overflow: "hidden", // Importante para evitar overflow no drawer principal
 		[theme.breakpoints.down('sm')]: {
@@ -107,12 +109,16 @@ const useStyles = makeStyles(theme => ({
 	},
 	header: {
 		display: "flex",
-		borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
-		backgroundColor: theme.palette.inputBackground,
+		borderBottom: `1px solid ${theme.palette.divider}`,
+		backgroundColor: theme.palette.background.paper,
 		alignItems: "center",
-		padding: theme.spacing(0, 1),
-		minHeight: "50px",
-		justifyContent: "flex-start",
+		padding: "0 10px 0 18px",
+		minHeight: 68,
+		justifyContent: "space-between",
+		"& .MuiTypography-root": {
+			fontSize: 14,
+			fontWeight: 800,
+		},
 		flexShrink: 0,
 		position: "relative",
 		zIndex: 1,
@@ -202,11 +208,14 @@ const useStyles = makeStyles(theme => ({
 	},
 	// Avatar redondo e menor
 	contactAvatar: {
-		width: 80,
-		height: 80,
-		borderRadius: "50%",
+		width: 68,
+		height: 68,
+		borderRadius: 12,
 		margin: theme.spacing(1),
-		border: `2px solid ${theme.palette.primary.main}`,
+		fontSize: 22,
+		fontWeight: 800,
+		color: "#fff",
+		boxShadow: "0 10px 24px rgba(40,36,68,.16)",
 		cursor: "pointer", // Adicionar cursor pointer
 		"&:hover": {
 			opacity: 0.8,
@@ -214,7 +223,10 @@ const useStyles = makeStyles(theme => ({
 	},
 	contactHeader: {
 		display: "flex",
-		padding: theme.spacing(1),
+		padding: "18px 16px 14px",
+		border: 0,
+		borderBottom: `1px solid ${theme.palette.divider}`,
+		background: theme.palette.background.paper,
 		flexDirection: "column",
 		alignItems: "center",
 		justifyContent: "center",
@@ -557,14 +569,6 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 		}
 	};
 
-	// Destacar texto na pesquisa
-	const highlightSearchTerm = (text) => {
-		if (!searchTerm || !text) return text;
-
-		const regex = new RegExp(`(${searchTerm})`, 'gi');
-		return text.replace(regex, '<mark>$1</mark>');
-	};
-
 	// Navegar para mensagem (placeholder - implementar conforme necessário)
 	const handleGoToMessage = (message) => {
 		// Aqui você pode implementar a navegação para a mensagem específica
@@ -896,12 +900,12 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 						className={classes.searchResultItem}
 						onClick={() => handleGoToMessage(message)}
 					>
-						<Typography
-							className={classes.searchResultText}
-							dangerouslySetInnerHTML={{
-								__html: highlightSearchTerm(message.body.substring(0, 100) + (message.body.length > 100 ? "..." : ""))
-							}}
-						/>
+						<Typography className={classes.searchResultText}>
+							<HighlightedText
+								text={message.body.substring(0, 100) + (message.body.length > 100 ? "..." : "")}
+								term={searchTerm}
+							/>
+						</Typography>
 						<Typography className={classes.searchResultDate}>
 							{new Date(message.createdAt).toLocaleString('pt-BR')}
 							{message.fromMe ? " (Você)" : ` (${contact.name})`}
@@ -1115,13 +1119,12 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 				}}
 			>
 				<div className={classes.header}>
-					<IconButton onClick={handleDrawerClose}>
-						<CloseIcon />
-					</IconButton>
-					{/* <Typography className={classes.headerTitle} variant="subtitle1"> */}
-					<Typography style={{ justifySelf: "center" }}>
+					<Typography>
 						{i18n.t("contactDrawer.header")}
 					</Typography>
+					<IconButton onClick={handleDrawerClose} aria-label="Fechar painel do contato">
+						<CloseIcon />
+					</IconButton>
 				</div>
 
 				<div className={classes.contentWrapper}>
@@ -1147,12 +1150,13 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 						<Paper square variant="outlined" className={classes.contactHeader}>
 							{/* Avatar redondo e menor - CLICÁVEL */}
 							<Avatar
-								src={contact?.urlPicture}
+								src={contact?.urlPicture || undefined}
 								alt={contact.name}
 								className={classes.contactAvatar}
+								style={{ background: avatarGradient(contact?.name) }}
 								onClick={handleImageClick}
 							>
-								{contact.name?.charAt(0)?.toUpperCase()}
+								{initialsOf(contact?.name)}
 							</Avatar>
 
 							<div className={classes.contactCardHeader}>
@@ -1396,6 +1400,7 @@ const ContactDrawer = ({ open, handleDrawerClose, contact, ticket, loading }) =>
 											</Paper>
 										))}
 									</Paper>
+									<ContactTimeline contactId={contact?.id} currentTicketId={ticket?.id} />
 								</TabPanel>
 
 								{/* TabPanels das Mídias */}

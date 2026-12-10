@@ -164,7 +164,7 @@ const FlowBuilderConditionCompareModal = ({
       </DialogContent>
       
       <DialogActions>
-        <Button onClick={close} color="secondary">
+        <Button onClick={close}>
           Cancelar
         </Button>
         <Button

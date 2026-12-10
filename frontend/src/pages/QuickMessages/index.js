@@ -27,6 +27,7 @@ import Title from "../../components/Title";
 import api from "../../services/api";
 import { i18n } from "../../translate/i18n";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import QuickMessageDialog from "../../components/QuickMessageDialog";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import toastError from "../../errors/toastError";
@@ -355,6 +356,9 @@ const Quickemessages = () => {
                 </TableRow>
               ))}
               {loading && <TableRowSkeleton columns={4} />}
+              {!loading && quickemessages.length === 0 && (
+                <TableEmptyRow columns={4} title="Nenhuma resposta rápida" hint="Crie atalhos para as mensagens que a equipe mais repete." />
+              )}
             </>
           </TableBody>
         </Table>

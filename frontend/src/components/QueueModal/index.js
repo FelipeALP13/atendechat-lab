@@ -1257,8 +1257,7 @@ const QueueModal = ({ open, onClose, queueId, onEdit }) => {
                 <DialogActions>
                   <Button
                     onClick={handleClose}
-                    // color="secondary"
-                    disabled={isSubmitting}
+                    //                    disabled={isSubmitting}
                   // variant="outlined"
                   >
                     {i18n.t("queueModal.buttons.cancel")}

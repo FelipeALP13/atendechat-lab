@@ -208,7 +208,6 @@ const ContactSendModal = ({ modalOpen, onClose }) => {
         <DialogActions>
           <Button
             onClick={handleClose}
-            color="secondary"
             disabled={loading}
             variant="outlined"
           >

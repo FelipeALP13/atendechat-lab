@@ -56,6 +56,9 @@ const ShowTicketService = async (
       "typebotSessionTime",
       "hashFlowId",
       "n1Status",
+      "priority",
+      "supportStatus",
+      "categoryId",
       "n1Turns"
     ],
     include: [

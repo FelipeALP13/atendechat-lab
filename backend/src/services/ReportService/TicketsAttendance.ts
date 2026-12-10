@@ -21,38 +21,37 @@ interface dataUser {
   name: string;
 }
 
-export const TicketsAttendance = async ({ initialDate, finalDate, companyId }: Request): Promise<Return> => { 
+export const TicketsAttendance = async ({ initialDate, finalDate, companyId }: Request): Promise<Return> => {
+  const replacements = {
+    companyId,
+    start: `${initialDate} 00:00:00`,
+    end: `${finalDate} 23:59:59`
+  };
 
-  const sqlUsers = `select u.name from "Users" u where u."companyId" = ${companyId}`
+  const users: dataUser[] = await sequelize.query(
+    `select u.name from "Users" u where u."companyId" = :companyId`,
+    { replacements, type: QueryTypes.SELECT }
+  );
 
-  const users: dataUser[] = await sequelize.query(sqlUsers, { type: QueryTypes.SELECT });
+  const data: DataReturn[] = await sequelize.query(
+    `select
+       COUNT(*) AS quantidade,
+       coalesce(u.name, 'Sem atendente') AS nome
+     from "Tickets" tt
+     left join "Users" u on u.id = tt."userId"
+     where tt."companyId" = :companyId
+       and tt."createdAt" >= :start
+       and tt."createdAt" <= :end
+     group by nome
+     order by nome asc`,
+    { replacements, type: QueryTypes.SELECT }
+  );
 
-  const sql = `
-  select
-    COUNT(*) AS quantidade,
-    coalesce(u.name, 'Sem atendente') AS nome
-  from
-    "Tickets" tt
-    left join "Users" u on u.id = tt."userId"
-  where
-    tt."companyId" = ${companyId}
-    and tt."createdAt" >= '${initialDate} 00:00:00'
-    and tt."createdAt" <= '${finalDate} 23:59:59'
-  group by
-    nome
-  ORDER BY
-    nome asc`
-
-  const data: DataReturn[] = await sequelize.query(sql, { type: QueryTypes.SELECT });
-
-  users.map(user => {
-    let indexCreated = data.findIndex((item) => item.nome === user.name);
-
-    if (indexCreated === -1) {
-      data.push({ quantidade: 0, nome: user.name })
+  users.forEach(user => {
+    if (!data.some(item => item.nome === user.name)) {
+      data.push({ quantidade: 0, nome: user.name });
     }
-
-  })
+  });
 
   return { data };
-}
+};

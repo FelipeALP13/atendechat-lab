@@ -237,7 +237,6 @@ const FlowBuilderAddAudioModal = ({ open, onSave, onUpdate, data, close }) => {
                     setMedias([]);
                     setPreview();
                   }}
-                  color="secondary"
                   variant="outlined"
                 >
                   {i18n.t("contactModal.buttons.cancel")}

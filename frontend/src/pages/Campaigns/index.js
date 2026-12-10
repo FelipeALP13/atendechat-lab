@@ -36,6 +36,7 @@ import Title from "../../components/Title";
 import api from "../../services/api";
 import { i18n } from "../../translate/i18n";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import CampaignModal from "../../components/CampaignModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import toastError from "../../errors/toastError";
@@ -662,6 +663,9 @@ const Campaigns = () => {
                       </TableRow>
                     ))}
                     {loading && <TableRowSkeleton columns={10} />}
+                    {!loading && campaigns.length === 0 && (
+                      <TableEmptyRow columns={10} title="Nenhuma campanha" hint="Crie uma campanha para enviar mensagens a uma lista de contatos." />
+                    )}
                   </>
                 </TableBody>
               </Table>

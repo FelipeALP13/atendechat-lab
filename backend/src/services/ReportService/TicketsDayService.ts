@@ -19,52 +19,30 @@ interface DataReturn {
 }
 
 export const TicketsDayService = async ({ initialDate, finalDate, companyId }: Request): Promise<Return> => {
+  const replacements = {
+    companyId,
+    start: initialDate,
+    end: finalDate
+  };
 
-  let sql = '';
-  let count = 0;
+  // Um único dia: agrupa por hora. Vários dias: agrupa por data, em ordem cronológica.
+  const sql =
+    initialDate === finalDate
+      ? `SELECT COUNT(*) AS total, extract(hour from tick."createdAt") AS horario
+           FROM "Tickets" tick
+          WHERE tick."companyId" = :companyId
+            AND DATE(tick."createdAt") >= :start AND DATE(tick."createdAt") <= :end
+          GROUP BY extract(hour from tick."createdAt")
+          ORDER BY horario ASC`
+      : `SELECT COUNT(*) AS total, to_char(DATE(tick."createdAt"), 'dd/mm/YYYY') AS data
+           FROM "Tickets" tick
+          WHERE tick."companyId" = :companyId
+            AND DATE(tick."createdAt") >= :start AND DATE(tick."createdAt") <= :end
+          GROUP BY DATE(tick."createdAt")
+          ORDER BY DATE(tick."createdAt") ASC`;
 
-  if (initialDate && initialDate.trim() === finalDate && finalDate.trim()) {
-    sql = `
-    SELECT
-      COUNT(*) AS total,
-      extract(hour from tick."createdAt") AS horario
-      --to_char(DATE(tick."createdAt"), 'dd-mm-YYYY') as horario
-    FROM
-      "Tickets" tick
-    WHERE
-      tick."companyId" = ${companyId}
-      and DATE(tick."createdAt") >= '${initialDate} 00:00:00'
-      AND DATE(tick."createdAt") <= '${finalDate} 23:59:59'
-    GROUP BY
-      extract(hour from tick."createdAt")
-      --to_char(DATE(tick."createdAt"), 'dd-mm-YYYY')
-    ORDER BY
-      horario asc;
-    `
-  } else {
-    sql = `
-    SELECT
-    COUNT(*) AS total,
-    to_char(DATE(tick."createdAt"), 'dd/mm/YYYY') as data
-  FROM
-    "Tickets" tick
-  WHERE
-    tick."companyId" = ${companyId}
-    and DATE(tick."createdAt") >= '${initialDate}'
-    AND DATE(tick."createdAt") <= '${finalDate}'
-  GROUP BY
-    to_char(DATE(tick."createdAt"), 'dd/mm/YYYY')
-  ORDER BY
-    data asc;
-  `
-  }
-
-  const data: DataReturn[] = await sequelize.query(sql, { type: QueryTypes.SELECT });
-
-  data.forEach((register) => {
-    count += Number(register.total);
-  })
+  const data: DataReturn[] = await sequelize.query(sql, { replacements, type: QueryTypes.SELECT });
+  const count = data.reduce((sum, register) => sum + Number(register.total), 0);
 
   return { data, count };
-
-}
+};

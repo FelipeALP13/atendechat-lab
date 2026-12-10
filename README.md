@@ -180,8 +180,8 @@ cd backend && npm test
 ## Segurança
 
 - JWT secrets devem ser únicos por instância (gerar com `openssl rand -base64 32`)
-- Trocar credenciais padrão (`atendechat123@gmail.com` / `chatbot123`) no primeiro acesso
-- Redis deve ter senha (`requirepass` no container)
+- Trocar o e-mail e a senha do administrador criado na instalação logo no primeiro acesso
+- Redis deve ter senha própria, definida só no ambiente
 - Configurar UFW: `sudo ufw allow 22,80,443/tcp && sudo ufw enable`
 - `.env` está no `.gitignore` — nunca commitar credenciais
 

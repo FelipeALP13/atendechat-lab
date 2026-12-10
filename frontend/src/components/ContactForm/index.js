@@ -149,7 +149,6 @@ export function ContactForm ({ initialContact, onSave, onCancel }) {
                                 <Grid xs={6} item>
                                     <Button
                                         onClick={onCancel}
-                                        color="secondary"
                                         disabled={isSubmitting}
                                         variant="outlined"
                                         fullWidth

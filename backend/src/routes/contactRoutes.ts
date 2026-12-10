@@ -1,6 +1,7 @@
 import express from "express";
 import multer from "multer";
 import isAuth from "../middleware/isAuth";
+import { owns } from "../middleware/sameCompany";
 import uploadConfig from "../config/upload";
 
 import * as ContactController from "../controllers/ContactController";
@@ -22,16 +23,31 @@ contactRoutes.get("/contacts/:contactId", isAuth, ContactController.show);
 contactRoutes.post("/contacts", isAuth, ContactController.store);
 contactRoutes.put("/contacts/:contactId", isAuth, ContactController.update);
 contactRoutes.delete("/contacts/:contactId", isAuth, ContactController.remove);
-contactRoutes.put("/contacts/toggleAcceptAudio/:contactId", isAuth, ContactController.toggleAcceptAudio);
+contactRoutes.put(
+  "/contacts/toggleAcceptAudio/:contactId",
+  isAuth,
+  owns("contact", "params.contactId"),
+  ContactController.toggleAcceptAudio
+);
 contactRoutes.get("/contacts", isAuth, ContactController.getContactVcard);
 contactRoutes.get("/contacts/profile/:number", isAuth, ContactController.getContactProfileURL);
 
-contactRoutes.put("/contacts/block/:contactId", isAuth, ContactController.blockUnblock);
+contactRoutes.put("/contacts/block/:contactId", isAuth, owns("contact", "params.contactId"), ContactController.blockUnblock);
 contactRoutes.post("/contacts/upload", isAuth, upload.array("file"), ContactController.upload);
-contactRoutes.get("/contactTags/:contactId", isAuth, ContactController.getContactTags);
-contactRoutes.put("/contacts/toggleDisableBot/:contactId", isAuth, ContactController.toggleDisableBot);
-contactRoutes.put("/contacts/wallet/:contactId", isAuth, ContactController.updateContactWallet);
-contactRoutes.delete("/contacts/wallet/:contactId", isAuth, ContactController.deleteContactWallet);
+contactRoutes.get(
+  "/contactTags/:contactId",
+  isAuth,
+  owns("contact", "params.contactId"),
+  ContactController.getContactTags
+);
+contactRoutes.put(
+  "/contacts/toggleDisableBot/:contactId",
+  isAuth,
+  owns("contact", "params.contactId"),
+  ContactController.toggleDisableBot
+);
+contactRoutes.put("/contacts/wallet/:contactId", isAuth, owns("contact", "params.contactId"), ContactController.updateContactWallet);
+contactRoutes.delete("/contacts/wallet/:contactId", isAuth, owns("contact", "params.contactId"), ContactController.deleteContactWallet);
 // contactRoutes.get("/contacts/list-whatsapp", isAuth, ContactController.listWhatsapp);
 
 export default contactRoutes;

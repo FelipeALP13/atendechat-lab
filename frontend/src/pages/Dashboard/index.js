@@ -1,649 +1,594 @@
 import React, { useContext, useState, useEffect } from "react";
-
-import Paper from "@material-ui/core/Paper";
-import Typography from "@material-ui/core/Typography";
-// import {  Button, Grid } from "@material-ui/core";
-import { makeStyles } from "@material-ui/core/styles";
-import { useTheme } from "@material-ui/core/styles";
-import { IconButton } from "@mui/material";
-import { Groups, SaveAlt } from "@mui/icons-material";
-
-import CallIcon from "@material-ui/icons/Call";
-import RecordVoiceOverIcon from "@material-ui/icons/RecordVoiceOver";
-import GroupAddIcon from "@material-ui/icons/GroupAdd";
-import HourglassEmptyIcon from "@material-ui/icons/HourglassEmpty";
-import CheckCircleIcon from "@material-ui/icons/CheckCircle";
-import FilterListIcon from "@material-ui/icons/FilterList";
-import ClearIcon from "@material-ui/icons/Clear";
-import SendIcon from "@material-ui/icons/Send";
-import MessageIcon from "@material-ui/icons/Message";
-import AccessAlarmIcon from "@material-ui/icons/AccessAlarm";
-import TimerIcon from "@material-ui/icons/Timer";
-import * as XLSX from "xlsx";
-import CheckCircleOutlineIcon from "@material-ui/icons/RecordVoiceOver";
-import ErrorOutlineIcon from "@material-ui/icons/RecordVoiceOver";
-
-import { grey, blue } from "@material-ui/core/colors";
-import { toast } from "react-toastify";
-
-import MainContainer from "../../components/MainContainer";
-import TabPanel from "../../components/TabPanel";
-import TableAttendantsStatus from "../../components/Dashboard/TableAttendantsStatus";
-import { isArray } from "lodash";
-
-import { AuthContext } from "../../context/Auth/AuthContext";
-
-import useDashboard from "../../hooks/useDashboard";
-import useContacts from "../../hooks/useContacts";
-import useMessages from "../../hooks/useMessages";
-import { ChatsUser } from "./ChartsUser";
-
-import Filters from "./Filters";
-import { isEmpty } from "lodash";
+import clsx from "clsx";
 import moment from "moment";
-import { ChartsDate } from "./ChartsDate";
-import {
-  Avatar,
-  Button,
-  Card,
-  CardContent,
-  Container,
-  Stack,
-  SvgIcon,
-  Tab,
-  Tabs,
-  LinearProgress,
-  Box,
-} from "@mui/material";
-import { i18n } from "../../translate/i18n";
-import Grid2 from "@mui/material/Unstable_Grid2/Grid2";
+import { isArray, isEmpty } from "lodash";
+import { toast } from "react-toastify";
+import { Link } from "react-router-dom";
+
+import { makeStyles, useTheme } from "@material-ui/core/styles";
+import Skeleton from "@material-ui/lab/Skeleton";
+
+import GroupOutlinedIcon from "@material-ui/icons/GroupOutlined";
+import PersonAddOutlinedIcon from "@material-ui/icons/PersonAddOutlined";
+import CallReceivedIcon from "@material-ui/icons/CallReceived";
+import CallMadeIcon from "@material-ui/icons/CallMade";
+import AccessTimeIcon from "@material-ui/icons/AccessTime";
+import TimerOutlinedIcon from "@material-ui/icons/TimerOutlined";
+import ArrowUpwardIcon from "@material-ui/icons/ArrowUpward";
+import ArrowDownwardIcon from "@material-ui/icons/ArrowDownward";
+
+import api from "../../services/api";
+import toastError from "../../errors/toastError";
+import MainContainer from "../../components/MainContainer";
+import TableAttendantsStatus from "../../components/Dashboard/TableAttendantsStatus";
 import ForbiddenPage from "../../components/ForbiddenPage";
-import { ArrowDownward, ArrowUpward } from "@material-ui/icons";
+import { AuthContext } from "../../context/Auth/AuthContext";
+import useDashboard from "../../hooks/useDashboard";
+import useMessages from "../../hooks/useMessages";
+import { formatDuration } from "../../utils/formatDuration";
+import useAwaiting, { waitingFor } from "../../hooks/useAwaiting";
+import { WhatsAppsContext } from "../../context/WhatsApp/WhatsAppsContext";
 
-const useStyles = makeStyles((theme) => ({
-  overline: {
-    fontSize: "0.9rem",
-    fontWeight: 700,
-    color: theme.palette.text.secondary,
-    letterSpacing: "0.5px",
-    lineHeight: 2.5,
-    textTransform: "uppercase",
-    fontFamily: "'Plus Jakarta Sans', sans-serif'",
-  },
-  h4: {
-    fontFamily: "'Plus Jakarta Sans', sans-serif'",
-    fontWeight: 500,
-    fontSize: "2rem",
-    lineHeight: 1,
-    color: theme.palette.text.primary,
-  },
-  tab: {
-    minWidth: "auto",
-    width: "auto",
-    padding: theme.spacing(0.5, 1),
-    borderRadius: 8,
-    transition: "0.3s",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    marginRight: theme.spacing(0.5),
-    marginLeft: theme.spacing(0.5),
+import { ChatsUser } from "./ChartsUser";
+import { ChartsDate } from "./ChartsDate";
+import PeriodFilter from "./PeriodFilter";
 
-    [theme.breakpoints.down("lg")]: {
-      fontSize: "0.9rem",
-      padding: theme.spacing(0.4, 0.8),
-      marginRight: theme.spacing(0.4),
-      marginLeft: theme.spacing(0.4),
+const useStyles = makeStyles((theme) => {
+  const primary = theme.palette.primary.main;
+  const dark = theme.mode === "dark";
+  const card = {
+    background: theme.palette.background.paper,
+    border: `1px solid ${theme.palette.divider}`,
+    borderRadius: 22,
+    boxShadow: "var(--shadow-float)",
+    minWidth: 0,
+  };
+  return {
+    page: {
+      flex: 1,
+      minHeight: 0,
+      overflowY: "auto",
+      overflowX: "hidden",
+      display: "flex",
+      flexDirection: "column",
+      gap: 16,
+      paddingBottom: 8,
+      ...theme.scrollbarStylesSoft,
+      // Sem isto o flex encolhe os blocos com overflow oculto (a faixa de métricas sumia).
+      "& > *": { flexShrink: 0 },
     },
-    [theme.breakpoints.down("md")]: {
-      fontSize: "0.8rem",
-      padding: theme.spacing(0.3, 0.6),
-      marginRight: theme.spacing(0.3),
-      marginLeft: theme.spacing(0.3),
+    title: {
+      margin: 0,
+      fontFamily: "var(--font-display)",
+      fontSize: 34,
+      fontWeight: 800,
+      lineHeight: 1,
+      letterSpacing: "-0.035em",
+      color: theme.palette.text.primary,
+      [theme.breakpoints.down("xs")]: { fontSize: 26 },
     },
-    "&:hover": {
-      backgroundColor: "rgba(6, 81, 131, 0.3)",
+    top: { display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 12 },
+    board: {
+      display: "grid",
+      gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)",
+      gap: 14,
+      [theme.breakpoints.down("sm")]: { gridTemplateColumns: "minmax(0, 1fr)" },
     },
-    "&$selected": {
-      color: theme.palette.primary.contrastText,
-      backgroundColor: theme.palette.primary.main,
+    heroCard: {
+      ...card,
+      gridRow: "span 2",
+      display: "flex",
+      flexDirection: "column",
+      padding: 28,
+      [theme.breakpoints.down("sm")]: { gridRow: "auto", padding: 20 },
     },
-  },
-  tabIndicator: {
-    borderWidth: "2px",
-    borderStyle: "solid",
-    height: 6,
-    bottom: 0,
-    color:
-      theme.palette.mode === "light"
-        ? theme.palette.primary.main
-        : theme.palette.primary.contrastText,
-  },
-  container: {
-    paddingTop: theme.spacing(1),
-    paddingBottom: theme.spacing(1),
-  },
-  nps: {
-    paddingTop: theme.spacing(1),
-    paddingBottom: theme.padding,
-  },
-  fixedHeightPaper: {
-    padding: theme.spacing(2),
-    display: "flex",
-    flexDirection: "column",
-    height: 240,
-    overflowY: "auto",
-    ...theme.scrollbarStyles,
-  },
-  cardAvatar: {
-    fontSize: "55px",
-    color: theme.palette.text.primary,
-    backgroundColor: theme.palette.background.paper,
-    width: theme.spacing(7),
-    height: theme.spacing(7),
-  },
-  cardTitle: {
-    fontSize: "18px",
-    color: theme.palette.primary.main,
-  },
-  cardSubtitle: {
-    color: theme.palette.text.secondary,
-    fontSize: "14px",
-  },
-  alignRight: {
-    textAlign: "right",
-  },
-  fullWidth: {
-    width: "100%",
-  },
-  selectContainer: {
-    width: "100%",
-    textAlign: "left",
-  },
-  iframeDashboard: {
-    width: "100%",
-    height: "calc(100vh - 64px)",
-    border: "none",
-  },
-  customFixedHeightPaperLg: {
-    padding: theme.spacing(2),
-    display: "flex",
-    overflow: "auto",
-    flexDirection: "column",
-    height: "100%",
-  },
-  sectionTitle: {
-    fontSize: "1.5rem",
-    fontWeight: 700,
-    color: theme.palette.primary.main,
-    marginBottom: theme.spacing(2),
-  },
-  mainPaper: {
-    flex: 1,
-    overflowY: "auto",
-    overflowX: "hidden",
-    ...theme.scrollbarStyles,
-    backgroundColor: "transparent !important",
-    borderRadius: "10px",
-  },
-  paper: {
-    padding: theme.spacing(2),
-    borderRadius: 12,
-    backgroundColor: theme.palette.background.paper,
-    boxShadow: theme.shadows[1],
-  },
-  barContainer: {
-    display: "flex",
-    alignItems: "center",
-    marginBottom: theme.spacing(1),
-  },
-  progressBar: {
-    flex: 1,
-    marginRight: theme.spacing(1),
-    borderRadius: 5,
-    height: 10,
-  },
-  progressLabel: {
-    minWidth: 50,
-    textAlign: "right",
-    fontWeight: 500,
-    color: theme.palette.mode === "light" ? theme.palette.text.secondary : theme.palette.text.primary,
-  },
-  infoCard: {
-    padding: theme.spacing(2),
-    textAlign: "center",
-    borderRadius: 12,
-    boxShadow: theme.shadows[1],
-    backgroundColor: theme.palette.background.paper,
-    marginBottom: theme.spacing(2),
-  },
-  infoIcon: {
-    fontSize: "2rem",
-    color: theme.palette.primary.main,
-    marginBottom: theme.spacing(1),
-  },
-}));
+    duo: {
+      ...card,
+      display: "grid",
+      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+      gap: 18,
+      padding: 22,
+    },
+    big: {
+      fontFamily: "var(--font-display)",
+      fontSize: 46,
+      fontWeight: 800,
+      lineHeight: 1,
+      letterSpacing: "-0.035em",
+      fontVariantNumeric: "tabular-nums",
+      whiteSpace: "nowrap",
+      color: theme.palette.text.primary,
+      [theme.breakpoints.down("md")]: { fontSize: 36 },
+    },
+    bigLabel: { marginTop: 4, fontSize: 12.5, color: theme.palette.text.secondary },
+    grid4: {
+      ...card,
+      overflow: "hidden",
+      display: "grid",
+      gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+      [theme.breakpoints.down("sm")]: { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
+    },
+    grid2: {
+      display: "grid",
+      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+      gap: 12,
+      [theme.breakpoints.down("sm")]: { gridTemplateColumns: "minmax(0, 1fr)" },
+    },
+    kpi: {
+      minWidth: 0,
+      padding: "18px 20px",
+      boxShadow: `inset -1px -1px 0 ${theme.palette.divider}`,
+      display: "flex",
+      flexDirection: "column",
+      gap: 8,
+    },
+    kpiTop: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      fontSize: 13,
+      fontWeight: 600,
+      color: theme.palette.text.secondary,
+    },
+    kpiIcon: {
+      width: 30,
+      height: 30,
+      flexShrink: 0,
+      display: "grid",
+      placeItems: "center",
+      color: theme.palette.text.secondary,
+      "& .MuiSvgIcon-root": { fontSize: 17 },
+    },
+    kpiValue: {
+      fontFamily: "var(--font-display)",
+      fontSize: 36,
+      fontWeight: 700,
+      lineHeight: 1.1,
+      letterSpacing: "-0.02em",
+      color: theme.palette.text.primary,
+      fontVariantNumeric: "tabular-nums",
+      [theme.breakpoints.down("xs")]: { fontSize: 24 },
+    },
+    stats: {
+      ...card,
+      display: "grid",
+      gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+      overflow: "hidden",
+      [theme.breakpoints.down("sm")]: { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
+    },
+    stat: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      minWidth: 0,
+      padding: "12px 14px",
+      boxShadow: `inset -1px -1px 0 ${theme.palette.divider}`,
+      color: theme.palette.text.secondary,
+      "& > .MuiSvgIcon-root": { fontSize: 18, flexShrink: 0 },
+    },
+    statText: { minWidth: 0 },
+    statValue: {
+      fontSize: 16,
+      fontWeight: 700,
+      color: theme.palette.text.primary,
+      fontVariantNumeric: "tabular-nums",
+      whiteSpace: "nowrap",
+    },
+    statHint: { fontSize: 11, fontWeight: 500, color: theme.palette.text.secondary, marginLeft: 5 },
+    statLabel: {
+      fontSize: 12,
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+    },
+    card: { ...card, padding: 18 },
+    cardHead: {
+      display: "flex",
+      alignItems: "baseline",
+      justifyContent: "space-between",
+      gap: 12,
+      marginBottom: 14,
+    },
+    cardTitle: {
+      margin: 0,
+      fontSize: 15,
+      fontWeight: 750,
+      color: theme.palette.text.primary,
+    },
+    cardValue: {
+      fontSize: 20,
+      fontWeight: 750,
+      color: theme.palette.text.primary,
+      fontVariantNumeric: "tabular-nums",
+    },
+    chartBox: { height: 240 },
+    chartScroll: { maxHeight: 240, overflowY: "auto", overflowX: "hidden", ...theme.scrollbarStylesSoft },
+    emptyChart: {
+      height: 240,
+      display: "grid",
+      placeItems: "center",
+      borderRadius: 10,
+      fontSize: 13,
+      color: theme.palette.text.secondary,
+      background: dark ? "rgba(255,255,255,.025)" : "var(--surface-2)",
+    },
+    hero: {
+      fontSize: 34,
+      fontWeight: 750,
+      lineHeight: 1,
+      letterSpacing: "-0.02em",
+      color: theme.palette.text.primary,
+      fontVariantNumeric: "tabular-nums",
+    },
+    heroHint: { marginLeft: 8, fontSize: 12, color: theme.palette.text.secondary },
+    segments: {
+      display: "flex",
+      gap: 2,
+      height: 8,
+      margin: "16px 0 12px",
+      borderRadius: 8,
+      overflow: "hidden",
+      background: theme.palette.tabHeaderBackground,
+    },
+    legend: { display: "flex", flexDirection: "column", gap: 7 },
+    legendRow: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      fontSize: 13,
+      color: theme.palette.text.secondary,
+    },
+    legendDot: { width: 9, height: 9, borderRadius: "50%", flexShrink: 0 },
+    legendValue: {
+      marginLeft: "auto",
+      fontWeight: 700,
+      color: theme.palette.text.primary,
+      fontVariantNumeric: "tabular-nums",
+    },
+    meter: {
+      height: 8,
+      margin: "16px 0 12px",
+      borderRadius: 8,
+      overflow: "hidden",
+      background: `${primary}1f`,
+    },
+    meterFill: { height: "100%", borderRadius: 8, background: primary },
+    dimmed: { opacity: 0.55, transition: "opacity .15s ease" },
+  };
+});
 
-const Dashboard = () => {
-  const theme = useTheme();
+const Big = ({ classes, label, value, ready, color }) => (
+  <div style={{ minWidth: 0 }}>
+    <div className={classes.big} style={color ? { color } : undefined}>
+      {ready ? value : <Skeleton width={70} />}
+    </div>
+    <div className={classes.bigLabel}>{label}</div>
+  </div>
+);
+
+const Stat = ({ classes, label, value, hint, icon, ready }) => (
+  <div className={classes.stat}>
+    {icon}
+    <div className={classes.statText}>
+      <div className={classes.statValue}>
+        {ready ? value : <Skeleton width={48} />}
+        {ready && hint ? <span className={classes.statHint}>{hint}</span> : null}
+      </div>
+      <div className={classes.statLabel}>{label}</div>
+    </div>
+  </div>
+);
+
+const percent = (value) => Math.round(Number(value) || 0);
+
+const DashboardContent = () => {
   const classes = useStyles();
+  const theme = useTheme();
+  const { find } = useDashboard();
   const [counters, setCounters] = useState({});
   const [attendants, setAttendants] = useState([]);
-  const [filterType, setFilterType] = useState(1);
-  const [period, setPeriod] = useState(0);
-  const [dateFrom, setDateFrom] = useState(
-    moment("1", "D").format("YYYY-MM-DD")
-  );
-  const [dateTo, setDateTo] = useState(moment().format("YYYY-MM-DD"));
   const [loading, setLoading] = useState(false);
-  const { find } = useDashboard();
+  const [ready, setReady] = useState(false);
+  const [dateStartTicket, setDateStartTicket] = useState(moment().startOf("month").format("YYYY-MM-DD"));
+  const [dateEndTicket, setDateEndTicket] = useState(moment().format("YYYY-MM-DD"));
 
-  //FILTROS NPS
-  const [tab, setTab] = useState("Indicadores");
-  const [selectedUsers, setSelectedUsers] = useState([]);
-  const [selectedQueues, setSelectedQueues] = useState([]);
-
-  let newDate = new Date();
-  let date = newDate.getDate();
-  let month = newDate.getMonth() + 1;
-  let year = newDate.getFullYear();
-  let nowIni = `${year}-${month < 10 ? `0${month}` : `${month}`}-01`;
-
-  let now = `${year}-${month < 10 ? `0${month}` : `${month}`
-    }-${date < 10 ? `0${date}` : `${date}`}`;
-
-  const [showFilter, setShowFilter] = useState(false);
-  const [dateStartTicket, setDateStartTicket] = useState(nowIni);
-  const [dateEndTicket, setDateEndTicket] = useState(now);
-  const [queueTicket, setQueueTicket] = useState(false);
-  const [fetchDataFilter, setFetchDataFilter] = useState(false);
-
-  const { user } = useContext(AuthContext);
-
-  const exportarGridParaExcel = () => {
-    const ws = XLSX.utils.table_to_sheet(
-      document.getElementById("grid-attendants")
-    );
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "RelatorioDeAtendentes");
-    XLSX.writeFile(wb, "relatorio-de-atendentes.xlsx");
-  };
-
-  var userQueueIds = [];
-
-  if (user.queues && user.queues.length > 0) {
-    userQueueIds = user.queues.map((q) => q.id);
-  }
+  const period = { dateStart: dateStartTicket, dateEnd: dateEndTicket };
+  const { count: receivedInPeriod } = useMessages({ fromMe: false, ...period });
+  const { count: receivedTotal } = useMessages({ fromMe: false });
+  const { count: sentInPeriod } = useMessages({ fromMe: true, ...period });
+  const { count: sentTotal } = useMessages({ fromMe: true });
 
   useEffect(() => {
-    let isMounted = true;
-    
-    async function firstLoad() {
-      if (isMounted) {
-        console.log('Executando firstLoad...');
-        await fetchData();
+    let current = true;
+
+    const fetchData = async () => {
+      setLoading(true);
+      const params = {};
+      if (!isEmpty(dateStartTicket) && moment(dateStartTicket).isValid()) {
+        params.date_from = moment(dateStartTicket).format("YYYY-MM-DD");
       }
-    }
-    
-    const timeoutId = setTimeout(() => {
-      firstLoad();
-    }, 500);
-    
+      if (!isEmpty(dateEndTicket) && moment(dateEndTicket).isValid()) {
+        params.date_to = moment(dateEndTicket).format("YYYY-MM-DD");
+      }
+      if (Object.keys(params).length === 0) params.days = 30;
+
+      try {
+        const data = await find(params);
+        if (!current) return;
+        setCounters(data.counters || {});
+        setAttendants(isArray(data.attendants) ? data.attendants : []);
+      } catch (error) {
+        if (!current) return;
+        toast.error("Erro ao carregar dados do dashboard");
+        setCounters({});
+        setAttendants([]);
+      } finally {
+        if (current) {
+          setLoading(false);
+          setReady(true);
+        }
+      }
+    };
+
+    const timeoutId = setTimeout(fetchData, 300);
     return () => {
-      isMounted = false;
+      current = false;
       clearTimeout(timeoutId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fetchDataFilter]);
+  }, [dateStartTicket, dateEndTicket]);
 
-  async function fetchData() {
-    setLoading(true);
-    console.log('Iniciando fetchData...');
-  
-    let params = {};
-  
-    // Construir parâmetros de filtro
-    if (period > 0) {
-      params = {
-        days: period,
-      };
-      console.log('Usando filtro por dias:', period);
-    } else {
-      // Se não há período específico, usar as datas
-      if (!isEmpty(dateStartTicket) && moment(dateStartTicket).isValid()) {
-        params = {
-          ...params,
-          date_from: moment(dateStartTicket).format("YYYY-MM-DD"),
-        };
-        console.log('Data de início:', dateStartTicket);
-      }
-  
-      if (!isEmpty(dateEndTicket) && moment(dateEndTicket).isValid()) {
-        params = {
-          ...params,
-          date_to: moment(dateEndTicket).format("YYYY-MM-DD"),
-        };
-        console.log('Data de fim:', dateEndTicket);
-      }
-    }
-  
-    // Se nenhum parâmetro foi definido, usar período padrão de 30 dias
-    if (Object.keys(params).length === 0) {
-      console.log('Nenhum filtro definido, usando 30 dias como padrão');
-      params = { days: 30 };
-    }
-  
-    console.log('Parâmetros finais para busca:', params);
-  
-    try {
-      const data = await find(params);
-      console.log('Dados recebidos no componente:', data);
-  
-      // Garantir que counters sempre tenha valores válidos
-      const safeCounters = data.counters || {};
-      
-      // Verificar especificamente o campo tickets
-      console.log('Campo tickets recebido:', safeCounters.tickets);
-      
-      setCounters(safeCounters);
-      
-      if (isArray(data.attendants)) {
-        setAttendants(data.attendants);
-      } else {
-        console.warn('Attendants não é um array:', data.attendants);
-        setAttendants([]);
-      }
-  
-      console.log('Estado atualizado - Counters:', safeCounters);
-      console.log('Estado atualizado - Attendants:', data.attendants);
-      
-      // Log específico para verificar se o campo tickets está presente
-      console.log('Valor de tickets no estado:', safeCounters.tickets);
-    } catch (error) {
-      console.error('Erro ao buscar dados:', error);
-      toast.error('Erro ao carregar dados do dashboard');
-      
-      // Definir valores padrão em caso de erro
-      setCounters({
-        avgSupportTime: 0,
-        avgWaitTime: 0,
-        supportFinished: 0,
-        supportHappening: 0,
-        supportPending: 0,
-        supportGroups: 0,
-        leads: 0,
-        activeTickets: 0,
-        passiveTickets: 0,
-        tickets: 0,
-        waitRating: 0,
-        withoutRating: 0,
-        withRating: 0,
-        percRating: 0,
-        npsPromotersPerc: 0,
-        npsPassivePerc: 0,
-        npsDetractorsPerc: 0,
-        npsScore: 0
-      });
-      setAttendants([]);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  const handleSelectedUsers = (selecteds) => {
-    const users = selecteds.map((t) => t.id);
-    setSelectedUsers(users);
+  const handlePeriod = (start, end) => {
+    setDateStartTicket(start);
+    setDateEndTicket(end);
   };
 
-  const handleChangeTab = (e, newValue) => {
-    setTab(newValue);
-  };
+  const awaiting = useAwaiting();
+  const { whatsApps } = useContext(WhatsAppsContext);
 
-  function formatTime(minutes) {
-    return moment().startOf("day").add(minutes, "minutes").format("HH[h] mm[m]");
-  }
-
-  const GetUsers = () => {
-    let count;
-    let userOnline = 0;
-    attendants.forEach((user) => {
-      if (user.online === true) {
-        userOnline = userOnline + 1;
-      }
-    });
-    count = userOnline === 0 ? 0 : userOnline;
-    return count;
-  };
-
-  const GetContacts = (all) => {
-    let props = {};
-    if (all) {
-      props = {};
-    } else {
-      props = {
-        dateStart: dateStartTicket,
-        dateEnd: dateEndTicket,
-      };
-    }
-    const { count } = useContacts(props);
-    return count;
-  };
-
-  const GetMessages = (all, fromMe) => {
-    let props = {};
-    if (all) {
-      if (fromMe) {
-        props = {
-          fromMe: true,
-        };
-      } else {
-        props = {
-          fromMe: false,
-        };
-      }
-    } else {
-      if (fromMe) {
-        props = {
-          fromMe: true,
-          dateStart: dateStartTicket,
-          dateEnd: dateEndTicket,
-        };
-      } else {
-        props = {
-          fromMe: false,
-          dateStart: dateStartTicket,
-          dateEnd: dateEndTicket,
-        };
-      }
-    }
-    const { count } = useMessages(props);
-    return count;
-  };
-
-  function toggleShowFilter() {
-    setShowFilter(!showFilter);
-  }
+  const online = attendants.filter((a) => a.online === true).length;
+  const rated = Number(counters.withRating) || 0;
+  const ratingIndex = Math.min(100, Math.max(0, percent(counters.percRating)));
+  const isDark = theme.mode === "dark";
+  const nps = [
+    { label: "Promotores", value: percent(counters.npsPromotersPerc), color: "#1aa981" },
+    { label: "Neutros", value: percent(counters.npsPassivePerc), color: isDark ? "#c48716" : "#e5a21a" },
+    { label: "Detratores", value: percent(counters.npsDetractorsPerc), color: isDark ? "#d8436a" : "#e0545f" },
+  ];
 
   return (
-    <>
-      {user.profile === "user" && user.showDashboard === "disabled" ? (
-        <ForbiddenPage />
-      ) : (
-        <MainContainer>
-          <Paper
-            className={classes.mainPaper}
-            variant="outlined"
-          >
-            <Container maxWidth={false} className={classes.container} style={{ padding: '16px 8px', maxWidth: '100%', overflowX: 'hidden' }}>
-              <Grid2 container spacing={2} className={classes.container} style={{ margin: 0, width: '100%' }}>
-                {/* FILTROS */}
-                <Grid2 xs={12} container justifyContent="flex-end">
-                  <Button
-                    onClick={toggleShowFilter}
-                    color="primary"
-                    startIcon={!showFilter ? <FilterListIcon /> : <ClearIcon />}
-                  >
-                    {showFilter ? "Ocultar Filtros" : "Mostrar Filtros"}
-                  </Button>
-                </Grid2>
+    <MainContainer>
+      <div className={classes.page}>
+        <div className={classes.top}>
+          <h2 className={classes.title}>
+            {dateStartTicket === dateEndTicket && dateEndTicket === moment().format("YYYY-MM-DD")
+              ? "Hoje na operação"
+              : "Sua operação"}
+          </h2>
+          <PeriodFilter dateStart={dateStartTicket} dateEnd={dateEndTicket} onChange={handlePeriod} />
+        </div>
 
-                {showFilter && (
-                  <Grid2 item xs={12} style={{ marginBottom: "20px" }}>
-                    <Filters
-                      classes={classes}
-                      setDateStartTicket={setDateStartTicket}
-                      setDateEndTicket={setDateEndTicket}
-                      dateStartTicket={dateStartTicket}
-                      dateEndTicket={dateEndTicket}
-                      setQueueTicket={setQueueTicket}
-                      queueTicket={queueTicket}
-                      fetchData={setFetchDataFilter}
-                    />
-                  </Grid2>
-                )}
-                
-                {/* Indicadores Gerais */}
-                <Grid2 item xs={12} style={{ marginTop: '20px', paddingLeft: '4px' }}>
-                  <Typography variant="h5" style={{ marginBottom: '10px', color: theme.palette.primary.main }}>Indicadores</Typography>
-                </Grid2>
-                {[
-                  { label: "Em Atendimento", value: counters.supportHappening || 0, icon: <CallIcon style={{ color: "#01BBAC" }} /> },
-                  { label: "Aguardando", value: counters.supportPending || 0, icon: <HourglassEmptyIcon style={{ color: "#47606e" }} /> },
-                  { label: "Finalizados", value: counters.supportFinished || 0, icon: <CheckCircleIcon style={{ color: "#5852ab" }} /> },
-                  { label: "Grupos", value: counters.supportGroups || 0, icon: <Groups style={{ color: "#01BBAC" }} /> },
-                  { label: "Atendentes Ativos", value: `${GetUsers()}/${attendants.length}`, icon: <RecordVoiceOverIcon style={{ color: "#805753" }} /> },
-                  { label: "Novos Contatos", value: counters.leads || 0, icon: <GroupAddIcon style={{ color: "#8c6b19" }} /> },
-                  { label: "Mensagens Recebidas", value: `${GetMessages(false, false)}/${GetMessages(true, false)}`, icon: <MessageIcon style={{ color: "#333133" }} /> },
-                  { label: "Mensagens Enviadas", value: `${GetMessages(false, true)}/${GetMessages(true, true)}`, icon: <SendIcon style={{ color: "#558a59" }} /> },
-                  { label: "T.M. de Atendimento", value: formatTime(counters.avgSupportTime), icon: <AccessAlarmIcon style={{ color: "#F79009" }} /> },
-                  { label: "T.M. de Espera", value: formatTime(counters.avgWaitTime), icon: <TimerIcon style={{ color: "#8a2c40" }} /> },
-                  { label: "Tickets Ativos", value: counters.activeTickets || 0, icon: <ArrowUpward style={{ color: "#EE4512" }} /> },
-                  { label: "Tickets Passivos", value: counters.passiveTickets || 0, icon: <ArrowDownward style={{ color: "#28C037" }} /> },
-                ].map((indicator, index) => (
-                  <Grid2 item xs={12} sm={6} md={4} lg={3} key={index}>
-                    <Paper className={classes.paper}>
-                      <Box display="flex" alignItems="center">
-                        {indicator.icon}
-                        <Box ml={2}>
-                          <Typography variant="h6">{indicator.value}</Typography>
-                          <Typography variant="body2">{indicator.label}</Typography>
-                        </Box>
-                      </Box>
-                    </Paper>
-                  </Grid2>
-                ))}
+        <div className={clsx(classes.board, loading && ready && classes.dimmed)}>
+          <section className={classes.heroCard}>
+            <ChartsDate {...period} />
+          </section>
+          <div className={classes.duo}>
+            <Big classes={classes} ready={ready} label="Em atendimento" value={counters.supportHappening || 0} />
+            <Big
+              classes={classes}
+              ready={ready}
+              label="Sem resposta agora"
+              value={awaiting.length}
+              color={awaiting.length ? "var(--hot)" : undefined}
+            />
+            <Big classes={classes} ready={ready} label="Aguardando na fila" value={counters.supportPending || 0} />
+            <Big classes={classes} ready={ready} label="Finalizados no período" value={counters.supportFinished || 0} color="var(--success)" />
+          </div>
+          <section className={classes.card}>
+            <ChatsUser {...period} online={ready ? `${online}/${attendants.length}` : null} />
+          </section>
+        </div>
 
-                {/* Pesquisa de Satisfação (NPS) */}
-                <Grid2 item xs={12} style={{ marginTop: '40px', paddingLeft: '4px' }}>
-                  <Typography variant="h5" style={{ marginBottom: '10px', color: theme.palette.primary.main }}>Pesquisa de satisfação</Typography>
-                </Grid2>
-                {["Score", "Promotores", "Neutros", "Detratores"].map((label, index) => (
-                  <Grid2 item xs={12} md={6} lg={3} key={index}>
-                    <Paper className={classes.paper}>
-                      <Box className={classes.barContainer}>
-                        <Typography className={classes.progressLabel}>{label}</Typography>
-                        <LinearProgress
-                          variant="determinate"
-                          value={
-                            label === "Score" ? counters.npsScore || 0 :
-                              label === "Promotores" ? counters.npsPromotersPerc || 0 :
-                                label === "Neutros" ? counters.npsPassivePerc || 0 :
-                                  counters.npsDetractorsPerc || 0
-                          }
-                          className={classes.progressBar}
-                          style={{
-                            backgroundColor:
-                              label === "Promotores" ? "#2EA85A" :
-                                label === "Neutros" ? "#F7EC2C" :
-                                  label === "Detratores" ? "#F73A2C" : "#000",
-                          }}
-                        />
-                        <Typography className={classes.progressLabel}>{
-                          label === "Score" ? counters.npsScore || 0 :
-                            label === "Promotores" ? counters.npsPromotersPerc || 0 :
-                              label === "Neutros" ? counters.npsPassivePerc || 0 :
-                                counters.npsDetractorsPerc || 0
-                        }%</Typography>
-                      </Box>
-                    </Paper>
-                  </Grid2>
-                ))}
+        <div className={classes.grid2}>
+          <section className={classes.card}>
+            <div className={classes.cardHead}>
+              <h3 className={classes.cardTitle}>Aguardando resposta agora</h3>
+              <span className={classes.cardValue}>{awaiting.length}</span>
+            </div>
+            <div className={classes.legend}>
+              {!awaiting.length && <div className={classes.legendRow}>Nenhum cliente esperando.</div>}
+              {awaiting.slice(0, 5).map((item) => (
+                <div key={item.id} className={classes.legendRow}>
+                  <Link to={`/tickets/${item.uuid}`} style={{ color: "inherit" }}>{item.contactName}</Link>
+                  <span className={classes.legendValue}>{waitingFor(item.since)}</span>
+                </div>
+              ))}
+            </div>
+          </section>
 
-                {/* Informações de Atendimento */}
-                <Grid2 item xs={12} style={{ marginTop: '40px', paddingLeft: '4px' }}>
-                  <Typography variant="h5" style={{ marginBottom: '10px', color: theme.palette.primary.main }}>Atendimentos</Typography>
-                </Grid2>
-                {[
-                  { label: "Total de Atendimentos", value: counters.tickets || 0, icon: <CallIcon style={{ color: '#01BBAC' }} /> },
-                  { label: "Atendimentos aguardando avaliação", value: counters.waitRating || 0, icon: <HourglassEmptyIcon style={{ color: '#47606e' }} /> },
-                  { label: "Atendimentos sem avaliação", value: counters.withoutRating || 0, icon: <ErrorOutlineIcon style={{ color: '#8a2c40' }} /> },
-                  { label: "Atendimentos avaliados", value: counters.withRating || 0, icon: <CheckCircleOutlineIcon style={{ color: '#805753' }} /> },
-                ].map((attInfo, index) => (
-                  <Grid2 item xs={12} sm={6} md={3} key={index}>
-                    <Paper className={classes.infoCard} style={{ height: '100%' }}>
-                      <Box display="flex" alignItems="center">
-                        {attInfo.icon}
-                        <Box ml={2}>
-                          <Typography variant="h6">{attInfo.value}</Typography>
-                          <Typography variant="body2">{attInfo.label}</Typography>
-                        </Box>
-                      </Box>
-                    </Paper>
-                  </Grid2>
-                ))}
+          <section className={classes.card}>
+            <div className={classes.cardHead}>
+              <h3 className={classes.cardTitle}>Conexões</h3>
+              <span className={classes.cardValue}>
+                {whatsApps.filter((w) => w.status === "CONNECTED").length}/{whatsApps.length}
+              </span>
+            </div>
+            <div className={classes.legend}>
+              {!whatsApps.length && (
+                <div className={classes.legendRow}>
+                  <Link to="/connections" style={{ color: "inherit" }}>Nenhuma conexão cadastrada. Cadastrar</Link>
+                </div>
+              )}
+              {whatsApps.map((w) => (
+                <div key={w.id} className={classes.legendRow}>
+                  <span className={classes.legendDot} style={{ background: w.status === "CONNECTED" ? "#1aa981" : "#e0545f" }} />
+                  {w.name}
+                  <span className={classes.legendValue}>{w.status === "CONNECTED" ? "Conectada" : "Desconectada"}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
 
-                {/* Índice de Avaliação */}
-                <Grid2 item xs={12} style={{ marginTop: '40px', paddingLeft: '4px', paddingRight: '4px' }}>
-                  <Typography variant="h6" style={{ marginBottom: '15px', color: theme.palette.primary.main }}>Índice de avaliação</Typography>
-                  <Grid2 container alignItems="center" spacing={2}>
-                    <Grid2 item xs={12} sm={2}>
-                      <Paper className={classes.infoCard} style={{ textAlign: 'center', padding: '8px', backgroundColor: '#FFE3B3' }}>
-                        <Typography variant="h6" style={{ color: '#F79009' }}>
-                          {Number(counters.percRating / 100).toLocaleString(undefined, { style: 'percent' }) || "0%"}
-                        </Typography>
-                      </Paper>
-                    </Grid2>
-                    <Grid2 item xs={12} sm={10}>
-                      <LinearProgress
-                        variant="determinate"
-                        value={counters.percRating || 0}
-                        className={classes.progressBar}
-                        style={{ backgroundColor: "#e0e0e0", height: 10, borderRadius: 5 }}
-                      />
-                    </Grid2>
-                  </Grid2>
-                </Grid2>
+        <div className={clsx(classes.stats, loading && ready && classes.dimmed)}>
+          <Stat classes={classes} ready={ready} label="Tempo médio de atendimento" value={formatDuration(counters.avgSupportTime)} icon={<AccessTimeIcon />} />
+          <Stat classes={classes} ready={ready} label="Tempo médio de espera" value={formatDuration(counters.avgWaitTime)} icon={<TimerOutlinedIcon />} />
+          <Stat classes={classes} ready={ready} label="Mensagens recebidas" value={receivedInPeriod || 0} hint={`de ${receivedTotal || 0}`} icon={<CallReceivedIcon />} />
+          <Stat classes={classes} ready={ready} label="Mensagens enviadas" value={sentInPeriod || 0} hint={`de ${sentTotal || 0}`} icon={<CallMadeIcon />} />
+          <Stat classes={classes} ready={ready} label="Novos contatos" value={counters.leads || 0} icon={<PersonAddOutlinedIcon />} />
+          <Stat classes={classes} ready={ready} label="Grupos" value={counters.supportGroups || 0} icon={<GroupOutlinedIcon />} />
+          <Stat classes={classes} ready={ready} label="Tickets ativos" value={counters.activeTickets || 0} icon={<ArrowUpwardIcon />} />
+          <Stat classes={classes} ready={ready} label="Tickets passivos" value={counters.passiveTickets || 0} icon={<ArrowDownwardIcon />} />
+        </div>
 
-                {/* Tabela de Atendentes */}
-                <Grid2 item xs={12} style={{ marginTop: '40px', paddingLeft: '4px' }}>
-                  <Typography variant="h5" style={{ marginBottom: '10px', color: theme.palette.primary.main }}>Atendentes</Typography>
-                  <Paper className={classes.paper}>
-                    <TableAttendantsStatus
-                      attendants={attendants}
-                      loading={loading}
-                    />
-                  </Paper>
-                </Grid2>
+        <div className={classes.grid2}>
+          <section className={classes.card}>
+            <div className={classes.cardHead}>
+              <h3 className={classes.cardTitle}>Pesquisa de satisfação</h3>
+            </div>
+            <div>
+              <span className={classes.hero}>{rated > 0 ? Math.round(Number(counters.npsScore) || 0) : "—"}</span>
+              <span className={classes.heroHint}>{rated > 0 ? "NPS" : "Sem avaliações no período"}</span>
+            </div>
+            <div
+              className={classes.segments}
+              role="img"
+              aria-label={nps.map((n) => `${n.label} ${n.value}%`).join(", ")}
+            >
+              {nps.filter((n) => n.value > 0).map((n) => (
+                <div key={n.label} title={`${n.label}: ${n.value}%`} style={{ width: `${n.value}%`, background: n.color }} />
+              ))}
+            </div>
+            <div className={classes.legend}>
+              {nps.map((n) => (
+                <div key={n.label} className={classes.legendRow}>
+                  <span className={classes.legendDot} style={{ background: n.color }} />
+                  {n.label}
+                  <span className={classes.legendValue}>{n.value}%</span>
+                </div>
+              ))}
+            </div>
+          </section>
 
-                {/* Gráficos */}
-                <Grid2 container spacing={3} item xs={12}>
-                  <Grid2 item xs={12} md={6}>
-                    <Paper className={classes.paper} style={{ marginBottom: "16px" }}>
-                      <ChatsUser />
-                    </Paper>
-                  </Grid2>
-                  <Grid2 item xs={12} md={6}>
-                    <Paper className={classes.paper}>
-                      <ChartsDate />
-                    </Paper>
-                  </Grid2>
-                </Grid2>
-              </Grid2>
-            </Container>
-          </Paper>
-        </MainContainer>
-      )}
-    </>
+          <section className={classes.card}>
+            <div className={classes.cardHead}>
+              <h3 className={classes.cardTitle}>Índice de avaliação</h3>
+            </div>
+            <div>
+              <span className={classes.hero}>{ratingIndex}%</span>
+              <span className={classes.heroHint}>dos atendimentos avaliados</span>
+            </div>
+            <div
+              className={classes.meter}
+              role="progressbar"
+              aria-valuenow={ratingIndex}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Índice de avaliação"
+            >
+              <div className={classes.meterFill} style={{ width: `${ratingIndex}%` }} />
+            </div>
+            <div className={classes.legend}>
+              {[
+                ["Total de atendimentos", counters.tickets],
+                ["Aguardando avaliação", counters.waitRating],
+                ["Sem avaliação", counters.withoutRating],
+                ["Avaliados", counters.withRating],
+              ].map(([label, value]) => (
+                <div key={label} className={classes.legendRow}>
+                  {label}
+                  <span className={classes.legendValue}>{value || 0}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <ActivityAndAi classes={classes} />
+
+        <section className={classes.card}>
+          <div className={classes.cardHead}>
+            <h3 className={classes.cardTitle}>Atendentes</h3>
+          </div>
+          <TableAttendantsStatus attendants={attendants} loading={!ready} />
+        </section>
+      </div>
+    </MainContainer>
   );
+};
+
+const STATUS_LABEL = { open: "Em atendimento", pending: "Aguardando", closed: "Finalizado", group: "Grupo", chatbot: "No robô", lgpd: "LGPD", nps: "Avaliação" };
+
+/** Desempenho da IA e atividade recente, direto dos atendimentos gravados. */
+const ActivityAndAi = ({ classes }) => {
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    api
+      .get("/attendance/overview")
+      .then(({ data }) => current && setData(data))
+      .catch((err) => {
+        if (!current) return;
+        setFailed(true);
+        toastError(err);
+      });
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const note = failed ? "Não foi possível carregar." : !data ? "Carregando…" : null;
+
+  return (
+    <div className={classes.grid2}>
+      <section className={classes.card}>
+        <div className={classes.cardHead}>
+          <h3 className={classes.cardTitle}>Atividade recente</h3>
+        </div>
+        <div className={classes.legend}>
+          {note && <div className={classes.legendRow}>{note}</div>}
+          {data && !data.recent.length && <div className={classes.legendRow}>Nenhum atendimento ainda.</div>}
+          {data?.recent.map((item) => (
+            <div key={item.id} className={classes.legendRow}>
+              <Link to={`/tickets/${item.uuid}`} style={{ color: "inherit" }}>{item.contactName}</Link>
+              <span>· {STATUS_LABEL[item.status] || item.status}{item.userName ? ` · ${item.userName}` : ""}</span>
+              <span className={classes.legendValue}>há {waitingFor(item.at)}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className={classes.card}>
+        <div className={classes.cardHead}>
+          <h3 className={classes.cardTitle}>Inteligência artificial (agente N1)</h3>
+        </div>
+        {note && <div className={classes.legendRow}>{note}</div>}
+        {data && (
+          <div className={classes.legend}>
+            {!data.ai.configured && (
+              <div className={classes.legendRow}>
+                <Link to="/n1-agent" style={{ color: "inherit" }}>Pendente de integração: falta a chave da Anthropic.</Link>
+              </div>
+            )}
+            <div className={classes.legendRow}>Situação<span className={classes.legendValue}>{data.ai.enabled ? "Ligado" : "Desligado"}</span></div>
+            <div className={classes.legendRow}>Conversas com o N1 agora<span className={classes.legendValue}>{data.ai.active}</span></div>
+            <div className={classes.legendRow}>Transferidas por ele para a equipe<span className={classes.legendValue}>{data.ai.handedOff}</span></div>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};
+
+const Dashboard = () => {
+  const { user } = useContext(AuthContext);
+  if (user.profile === "user" && user.showDashboard === "disabled") {
+    return <ForbiddenPage />;
+  }
+  return <DashboardContent />;
 };
 
 export default Dashboard;

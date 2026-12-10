@@ -39,7 +39,7 @@ import AcceptTicketWithouSelectQueue from "../AcceptTicketWithoutQueueModal";
 import NewTicketModal from "../NewTicketModal";
 
 //icones
-import HighlightOffIcon from "@material-ui/icons/HighlightOff";
+import CheckIcon from "@material-ui/icons/Check";
 import UndoIcon from "@material-ui/icons/Undo";
 
 import ScheduleModal from "../ScheduleModal";
@@ -55,23 +55,65 @@ import html2pdf from "html2pdf.js";
 import FinalizacaoVendaModal from "../FinalizacaoVendaModal";
 import QuickMessageModal from "../QuickMessageModal";
 import { Phone } from "@material-ui/icons";
+import { saleClosing } from "../../helpers/saleClosing";
 
 const useStyles = makeStyles((theme) => ({
   actionButtons: {
-    marginRight: 6,
     maxWidth: "100%",
     flex: "none",
     alignSelf: "center",
     marginLeft: "auto",
-    // flexBasis: "50%",
     display: "flex",
-    "& > *": {
-      margin: theme.spacing(1),
-    },
+    alignItems: "center",
+    gap: 6,
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
   },
   bottomButtonVisibilityIcon: {
-    padding: 1,
-    color: theme.mode === "light" ? theme.palette.primary.main : "#FFF",
+    width: 36,
+    height: 36,
+    padding: 0,
+    borderRadius: 10,
+    border: `1px solid ${theme.palette.divider}`,
+    background: theme.palette.background.paper,
+    color: theme.palette.text.secondary,
+    transition: "border-color .15s ease, color .15s ease, background-color .15s ease",
+    "& .MuiSvgIcon-root": { fontSize: 18 },
+    "&:hover": {
+      borderColor: `${theme.palette.primary.main}66`,
+      color: theme.palette.primary.main,
+      background: theme.mode === "dark" ? "rgba(255,255,255,.04)" : "var(--surface-2)",
+    },
+  },
+  botToggle: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 2,
+    height: 36,
+    padding: "0 8px 0 4px",
+    borderRadius: 10,
+    border: `1px solid ${theme.palette.divider}`,
+    fontSize: 11,
+    fontWeight: 700,
+    color: theme.palette.text.secondary,
+    cursor: "pointer",
+    userSelect: "none",
+  },
+  primaryAction: {
+    height: 36,
+    padding: "0 14px",
+    borderRadius: 10,
+    fontSize: 13,
+    fontWeight: 750,
+    boxShadow: "none",
+    whiteSpace: "nowrap",
+  },
+  moreButton: {
+    width: 36,
+    height: 36,
+    padding: 0,
+    borderRadius: 10,
+    color: theme.palette.text.secondary,
   },
   botoes: {
     display: "flex",
@@ -147,10 +189,6 @@ const TicketActionButtonsCustom = ({
   const [quickMessageModalOpen, setQuickMessageModalOpen] = useState(false);
 
   console.log("DEBUG user:", user);
-  console.log(
-    "DEBUG user.finalizacaoComValorVendaAtiva:",
-    user?.finalizacaoComValorVendaAtiva
-  );
 
   useEffect(() => {
     fetchData();
@@ -646,8 +684,7 @@ const TicketActionButtonsCustom = ({
 
   const handleFinalizarTicket = async (tipo) => {
     if (
-      user.finalizacaoComValorVendaAtiva === true ||
-      user.finalizacaoComValorVendaAtiva === "true"
+      saleClosing(user)
     ) {
       setFinalizacaoTipo(tipo);
       setOpenFinalizacaoVenda(true);
@@ -663,8 +700,7 @@ const TicketActionButtonsCustom = ({
   const handleClickResolver = () => {
     console.log("DEBUG handleClickResolver chamado");
     if (
-      user.finalizacaoComValorVendaAtiva === true ||
-      user.finalizacaoComValorVendaAtiva === "true"
+      saleClosing(user)
     ) {
       setFinalizacaoTipo("comDespedida");
       setOpenFinalizacaoVenda(true);
@@ -809,31 +845,23 @@ const TicketActionButtonsCustom = ({
                 </Tooltip>
               </IconButton>
 
-              <IconButton className={classes.bottomButtonVisibilityIcon}>
-                <Tooltip title={i18n.t("messagesList.header.buttons.resolve")}>
-                  <HighlightOffIcon onClick={handleClickResolver} />
-                </Tooltip>
-              </IconButton>
+              <Tooltip title={i18n.t("tickets.buttons.returnQueue")}>
+                <IconButton
+                  className={classes.bottomButtonVisibilityIcon}
+                  onClick={(e) => handleUpdateTicketStatus(e, "pending", null)}
+                >
+                  <UndoIcon />
+                </IconButton>
+              </Tooltip>
 
-              <IconButton className={classes.bottomButtonVisibilityIcon}>
-                <Tooltip title={i18n.t("tickets.buttons.returnQueue")}>
-                  <UndoIcon
-                    // color="primary"
-                    onClick={(e) =>
-                      handleUpdateTicketStatus(e, "pending", null)
-                    }
-                  />
-                </Tooltip>
-              </IconButton>
-
-              <IconButton className={classes.bottomButtonVisibilityIcon}>
-                <Tooltip title="Transferir Ticket">
-                  <SwapHorizOutlined
-                    // color="primary"
-                    onClick={handleOpenTransferModal}
-                  />
-                </Tooltip>
-              </IconButton>
+              <Tooltip title="Transferir Ticket">
+                <IconButton
+                  className={classes.bottomButtonVisibilityIcon}
+                  onClick={handleOpenTransferModal}
+                >
+                  <SwapHorizOutlined />
+                </IconButton>
+              </Tooltip>
 
               {/* Botão de vincular à carteira só aparece se NÃO houver carteira vinculada E se a configuração DirectTicketsToWallets estiver ativa */}
               {directTicketsToWallets && !(
@@ -869,16 +897,27 @@ const TicketActionButtonsCustom = ({
                             </>
                         )} */}
 
-            <MenuItem className={classes.bottomButtonVisibilityIcon}>
-              <Tooltip title={i18n.t("contactModal.form.chatBotContact")}>
+            <Tooltip title={i18n.t("contactModal.form.chatBotContact")}>
+              <label className={classes.botToggle}>
                 <Switch
                   size="small"
-                  // color="primary"
+                  color="primary"
                   checked={disableBot}
                   onChange={() => handleContactToggleDisableBot()}
                 />
-              </Tooltip>
-            </MenuItem>
+                Sem bot
+              </label>
+            </Tooltip>
+
+            <Button
+              variant="contained"
+              color="primary"
+              className={classes.primaryAction}
+              startIcon={<CheckIcon />}
+              onClick={handleClickResolver}
+            >
+              {i18n.t("messagesList.header.buttons.resolve")}
+            </Button>
 
             {confirmationOpen && (
               <ConfirmationModal
@@ -906,8 +945,9 @@ const TicketActionButtonsCustom = ({
           (ticket.queueId === null || ticket.queueId === undefined) && (
             <ButtonWithSpinner
               loading={loading}
-              size="small"
               variant="contained"
+              color="primary"
+              className={classes.primaryAction}
               onClick={(e) => handleOpenAcceptTicketWithouSelectQueue()}
             >
               {i18n.t("messagesList.header.buttons.accept")}
@@ -916,23 +956,22 @@ const TicketActionButtonsCustom = ({
         {ticket.status === "pending" && ticket.queueId !== null && (
           <ButtonWithSpinner
             loading={loading}
-            size="small"
             variant="contained"
-            // color="primary"
+            color="primary"
+            className={classes.primaryAction}
             onClick={(e) => handleUpdateTicketStatus(e, "open", user?.id)}
           >
             {i18n.t("messagesList.header.buttons.accept")}
           </ButtonWithSpinner>
         )}
         <IconButton
-          aria-label="account of current user"
+          aria-label="Mais opções"
           aria-controls="menu-appbar"
           aria-haspopup="true"
           onClick={handleMenu}
-          color="inherit"
-          style={{ paddingHorizontal: 3, paddingTop: 10 }}
+          className={classes.moreButton}
         >
-          <MoreVert style={{ fontSize: 16, padding: 0 }} />
+          <MoreVert style={{ fontSize: 20 }} />
         </IconButton>
         <Menu
           id="menu-appbar"
@@ -971,9 +1010,7 @@ const TicketActionButtonsCustom = ({
         </Menu>
       </div>
       <>
-        {(!user.finalizacaoComValorVendaAtiva ||
-          user.finalizacaoComValorVendaAtiva === false ||
-          user.finalizacaoComValorVendaAtiva === "false") && (
+        {!saleClosing(user) && (
             <Formik
               enableReinitialize={true}
               validationSchema={SessionSchema}

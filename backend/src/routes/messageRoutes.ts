@@ -1,6 +1,7 @@
 import { Router } from "express";
 import multer from "multer";
 import isAuth from "../middleware/isAuth";
+import { owns } from "../middleware/sameCompany";
 import uploadConfig from "../config/upload";
 
 import * as MessageController from "../controllers/MessageController";
@@ -15,10 +16,26 @@ messageRoutes.post("/messages-template/:ticketId", isAuth, upload.array("medias"
 messageRoutes.post("/message/transcribeAudio", isAuth, MessageController.transcribeAudioMessage);
 
 // messageRoutes.post("/forwardmessage",isAuth,MessageController.forwardmessage);
-messageRoutes.delete("/messages/:messageId", isAuth, MessageController.remove);
-messageRoutes.post("/messages/edit/:messageId", isAuth, MessageController.edit);
+messageRoutes.delete(
+  "/messages/:messageId",
+  isAuth,
+  owns("message", "params.messageId"),
+  MessageController.remove
+);
+messageRoutes.post(
+  "/messages/edit/:messageId",
+  isAuth,
+  owns("message", "params.messageId"),
+  MessageController.edit
+);
 
 messageRoutes.get("/messages-allMe", isAuth, MessageController.allMe);
-messageRoutes.post('/message/forward', isAuth, MessageController.forwardMessage)
+messageRoutes.post(
+  '/message/forward',
+  isAuth,
+  owns("message", "body.messageId"),
+  owns("contact", "body.contactId"),
+  MessageController.forwardMessage
+);
 
 export default messageRoutes;

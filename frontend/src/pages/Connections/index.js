@@ -794,7 +794,7 @@ const Connections = () => {
             <Title>{i18n.t("connections.title")} ({whatsApps.length})</Title>
             <MainHeaderButtonsWrapper>
               <Button
-                variant="contained"
+                variant="outlined"
                 color="primary"
                 onClick={handleOpenTransferModal}
               >
@@ -802,7 +802,7 @@ const Connections = () => {
               </Button>
 
               <Button
-                variant="contained"
+                variant="outlined"
                 color="primary"
                 onClick={restartWhatsapps}
               >
@@ -810,7 +810,7 @@ const Connections = () => {
               </Button>
 
               <Button
-                variant="contained"
+                variant="outlined"
                 color="primary"
                 onClick={() => openInNewTab(`https://wa.me/${process.env.REACT_APP_NUMBER_SUPPORT}`)}
               >
@@ -1002,8 +1002,9 @@ const Connections = () => {
                               <span
                                 style={{
                                   backgroundColor: whatsApp.color,
-                                  width: 60,
-                                  height: 20,
+                                  width: 14,
+                                  height: 14,
+                                  borderRadius: "50%",
                                   alignSelf: "center",
                                 }}
                               />

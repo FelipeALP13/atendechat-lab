@@ -122,7 +122,7 @@ const useStyles = makeStyles((theme) => ({
     color: "#303030",
     maxWidth: 350,
     width: "100%",
-    borderRadius: 20,
+    borderRadius: 12,
     border: "1px solid rgba(0, 0, 0, 0.12)",
   },
   messageBubbleSelf: {
@@ -132,7 +132,7 @@ const useStyles = makeStyles((theme) => ({
     color: "#303030",
     maxWidth: 350,
     width: "100%",
-    borderRadius: 20,
+    borderRadius: 12,
     border: "1px solid rgba(0, 0, 0, 0.12)",
   },
   bubbleContent: {

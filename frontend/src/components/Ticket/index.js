@@ -22,15 +22,40 @@ import { TagsContainer } from "../TagsContainer";
 import { isNil } from 'lodash';
 import { EditMessageProvider } from "../../context/EditingMessage/EditingMessageContext";
 import { TicketsContext } from "../../context/Tickets/TicketsContext";
+import SupportBar from "../SupportBar";
 
 const drawerWidth = 320;
+const PANEL_KEY = "contactPanel";
+
+// Três colunas quando há largura; a escolha do usuário vale mais que o padrão.
+const panelStartsOpen = () => {
+  if (window.innerWidth < 1280) return false;
+  try {
+    const stored = window.localStorage.getItem(PANEL_KEY);
+    if (stored !== null) return stored === "1";
+  } catch (e) {
+    /* sem armazenamento: usa o padrão */
+  }
+  return window.innerWidth >= 1440;
+};
+
+const rememberPanel = (open) => {
+  try {
+    window.localStorage.setItem(PANEL_KEY, open ? "1" : "0");
+  } catch (e) {
+    /* opcional */
+  }
+};
 
 const useStyles = makeStyles((theme) => ({
   root: {
     display: "flex",
     height: "100%",
+    flex: 1,
+    minWidth: 0,
     position: "relative",
     overflow: "hidden",
+    borderRadius: 22,
   },
 
   mainWrapper: {
@@ -39,9 +64,11 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     flexDirection: "column",
     overflow: "hidden",
-    borderTopLeftRadius: 0,
-    borderBottomLeftRadius: 0,
-    borderLeft: "0",
+    borderRadius: 22,
+    border: `1px solid ${theme.palette.divider}`,
+    boxShadow: "none",
+    background: theme.palette.background.paper,
+    [theme.breakpoints.down('sm')]: { borderRadius: 0, border: 0 },
     marginRight: -drawerWidth,
     transition: theme.transitions.create("margin", {
       easing: theme.transitions.easing.sharp,
@@ -53,13 +80,11 @@ const useStyles = makeStyles((theme) => ({
   },
 
   mainWrapperShift: {
-    borderTopRightRadius: 0,
-    borderBottomRightRadius: 0,
     transition: theme.transitions.create("margin", {
       easing: theme.transitions.easing.easeOut,
       duration: theme.transitions.duration.enteringScreen,
     }),
-    marginRight: 0,
+    marginRight: 14,
     [theme.breakpoints.down('md')]: {
       marginRight: 0,
     },
@@ -77,7 +102,7 @@ const Ticket = () => {
   const { setTabOpen } = useContext(TicketsContext);
 
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(panelStartsOpen);
   const [loading, setLoading] = useState(true);
   const [contact, setContact] = useState({});
   const [ticket, setTicket] = useState({});
@@ -166,10 +191,12 @@ const Ticket = () => {
 
   const handleDrawerOpen = useCallback(() => {
     setDrawerOpen(true);
+    rememberPanel(true);
   }, []);
 
   const handleDrawerClose = useCallback(() => {
     setDrawerOpen(false);
+    rememberPanel(false);
   }, []);
 
   const handleQuickMessageSelect = (quickMessage) => {
@@ -229,7 +256,7 @@ const Ticket = () => {
         {/* <div id="TicketHeader"> */}
         <TicketHeader loading={loading}>
           {ticket.contact !== undefined && (
-            <div id="TicketHeader">
+            <div id="TicketHeader" style={{ display: "flex", flex: "1 1 240px", minWidth: 200 }}>
               <TicketInfo
                 contact={contact}
                 ticket={ticket}
@@ -244,9 +271,8 @@ const Ticket = () => {
         />
         </TicketHeader>
         {/* </div> */}
-        <Paper>
-          <TagsContainer contact={contact} />
-        </Paper>
+        <SupportBar ticket={ticket} />
+        <TagsContainer contact={contact} />
         <ReplyMessageProvider>
           <ForwardMessageProvider>
             <EditMessageProvider>

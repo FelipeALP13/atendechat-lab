@@ -1,5 +1,6 @@
 import { Router } from "express";
 import isAuth from "../middleware/isAuth";
+import requirePermission from "../middleware/requirePermission";
 
 import * as TicketFinalizationReasonController from "../controllers/TicketFinalizationReasonController";
 
@@ -14,16 +15,19 @@ ticketFinalizationReasonRoutes.get(
 
 ticketFinalizationReasonRoutes.post(
   "/ticketFinalizationReasons",
+  requirePermission(),
   TicketFinalizationReasonController.store
 );
 
 ticketFinalizationReasonRoutes.put(
   "/ticketFinalizationReasons/:id",
+  requirePermission(),
   TicketFinalizationReasonController.update
 );
 
 ticketFinalizationReasonRoutes.delete(
   "/ticketFinalizationReasons/:id",
+  requirePermission(),
   TicketFinalizationReasonController.remove
 );
 

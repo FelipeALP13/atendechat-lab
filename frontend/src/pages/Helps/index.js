@@ -75,6 +75,7 @@ const useStyles = makeStyles(theme => ({
 const Helps = () => {
   const classes = useStyles();
   const [records, setRecords] = useState([]);
+  const [loaded, setLoaded] = useState(false);
   const { list } = useHelps();
   const [selectedVideo, setSelectedVideo] = useState(null);
 
@@ -82,6 +83,7 @@ const Helps = () => {
     async function fetchData() {
       const helps = await list();
       setRecords(helps);
+      setLoaded(true);
     }
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -162,6 +164,11 @@ const Helps = () => {
         <MainHeaderButtonsWrapper></MainHeaderButtonsWrapper>
       </MainHeader>
       <div className={classes.mainPaper}>
+        {loaded && !records.length && (
+          <Typography color="textSecondary" align="center" style={{ padding: 48, width: "100%" }}>
+            Nenhum conteúdo de ajuda publicado ainda.
+          </Typography>
+        )}
         {renderHelps()}
       </div>
       {renderVideoModal()}

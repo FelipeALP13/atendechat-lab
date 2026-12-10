@@ -23,6 +23,7 @@ import QueueIcon from "@material-ui/icons/Queue";
 
 import api from "../../services/api";
 import TableRowSkeleton from "../../components/TableRowSkeleton";
+import TableEmptyRow from "../../components/TableEmptyRow";
 import ConfirmationModal from "../../components/ConfirmationModal/";
 import { i18n } from "../../translate/i18n";
 import MainHeader from "../../components/MainHeader";
@@ -117,7 +118,7 @@ const Wallets = () => {
   const history = useHistory();
   const { user } = useContext(AuthContext);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [pageNumber, setPageNumber] = useState(1);
   const [searchParam, setSearchParam] = useState("");
   const [wallets, dispatch] = useReducer(reducer, []);
@@ -378,6 +379,9 @@ const Wallets = () => {
               </TableRow>
             ))}
             {loading && <TableRowSkeleton avatar columns={7} />}
+            {!loading && !wallets.length && (
+              <TableEmptyRow columns={7} title="Nenhum contato em carteira" />
+            )}
           </TableBody>
         </Table>
       </Paper>
@@ -443,7 +447,7 @@ const Wallets = () => {
           </div>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCloseEditModal} color="secondary">
+          <Button onClick={handleCloseEditModal}>
             {i18n.t("wallets.cancel")}
           </Button>
           <Button onClick={handleSaveEdit} color="primary" variant="contained">

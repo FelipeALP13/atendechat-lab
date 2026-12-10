@@ -131,7 +131,6 @@ const FlowBuilderIntervalModal = ({
               <DialogActions>
                 <Button
                   onClick={handleClose}
-                  color="secondary"
                   variant="outlined"
                 >
                   {i18n.t("contactModal.buttons.cancel")}

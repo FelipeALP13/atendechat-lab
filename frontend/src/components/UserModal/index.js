@@ -31,6 +31,7 @@ import { Avatar, Grid, Input, Paper, Tab, Tabs } from "@material-ui/core";
 import { getBackendUrl } from "../../config";
 import TabPanel from "../TabPanel";
 import AvatarUploader from "../AvatarUpload";
+import { salesEnabled } from "../../config";
 
 const backendUrl = getBackendUrl();
 
@@ -1135,6 +1136,7 @@ const UserModal = ({ open, onClose, userId }) => {
                             </Grid>
                           </Grid>
 
+                          {salesEnabled() && (
                           <Grid container spacing={1}>
                             <Grid item xs={12} md={6} xl={6}>
                               <FormControl
@@ -1164,6 +1166,7 @@ const UserModal = ({ open, onClose, userId }) => {
                               </FormControl>
                             </Grid>
                           </Grid>
+                          )}
                         </>
                       )}
                     />
@@ -1173,7 +1176,6 @@ const UserModal = ({ open, onClose, userId }) => {
               <DialogActions>
                 <Button
                   onClick={handleClose}
-                  color="secondary"
                   disabled={isSubmitting}
                   variant="outlined"
                 >

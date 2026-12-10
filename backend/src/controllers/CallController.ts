@@ -15,7 +15,12 @@ interface CallHistorical {
 }
 
 export const createCallHistoric = async (req: Request, res: Response): Promise<Response> => {
-    const body = req.body as CallHistorical;
+    // empresa e usuário vêm da sessão, nunca do corpo
+    const body = {
+        ...(req.body as CallHistorical),
+        user_id: Number(req.user.id),
+        company_id: req.user.companyId
+    };
 
     const callHistorical = await createCallHistorical(body);
     return res.status(200).json({ callHistorical });

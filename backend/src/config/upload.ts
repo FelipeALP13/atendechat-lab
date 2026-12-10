@@ -3,6 +3,7 @@ import multer from "multer";
 import fs from "fs";
 import Whatsapp from "../models/Whatsapp";
 import { isEmpty, isNil } from "lodash";
+import { insideFolder, safeSegment } from "../helpers/access";
 
 const publicFolder = path.resolve(__dirname, "..", "..", "public");
 
@@ -12,7 +13,17 @@ export default {
     destination: async function (req, file, cb) {
       let companyId;
       companyId = req.user?.companyId;
-      const { typeArch, userId } = req.body;
+      // Estes campos viram nome de pasta: sem validação dava para gravar fora de "public".
+      let typeArch: string;
+      let userId: string;
+      let fileId: string;
+      try {
+        typeArch = safeSegment(req.body.typeArch);
+        userId = safeSegment(req.body.userId);
+        fileId = safeSegment(req.body.fileId);
+      } catch (err: any) {
+        return cb(err, "");
+      }
 
       console.log("🛠 Upload destination - Dados recebidos:", {
         companyId,
@@ -38,7 +49,6 @@ export default {
       } else if (typeArch && typeArch !== "announcements" && typeArch !== "logo") {
         if (typeArch === "fileList") {
           // Para fileList, usar fileId em vez de userId
-          const { fileId } = req.body;
           folder = path.resolve(publicFolder, `company${companyId}`, typeArch, fileId ? String(fileId) : "");
         } else {
           folder = path.resolve(publicFolder, `company${companyId}`, typeArch, userId ? userId : "");
@@ -59,6 +69,8 @@ export default {
       } else {
         folder = path.resolve(publicFolder, `company${companyId}`);
       }
+
+      if (!insideFolder(publicFolder, folder)) return cb(new Error("Destino de arquivo inválido"), "");
 
       console.log("📂 Pasta de destino final:", folder);
 

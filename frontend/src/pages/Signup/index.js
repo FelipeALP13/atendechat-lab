@@ -571,9 +571,11 @@ const SignUp = () => {
                                         </Grid>
 
                                         <Grid item xs={12}>
-                                            <InputLabel htmlFor="plan-selection">Plano</InputLabel>
+                                            <FormControl variant="outlined" fullWidth>
+                                            <InputLabel id="plan-selection-label">Plano</InputLabel>
                                             <Field
                                                 as={Select}
+                                                labelId="plan-selection-label"
                                                 variant="outlined"
                                                 fullWidth
                                                 id="plan-selection"
@@ -587,6 +589,7 @@ const SignUp = () => {
                                                     </MenuItem>
                                                 ))}
                                             </Field>
+                                            </FormControl>
                                         </Grid>
 
                                     </Grid>

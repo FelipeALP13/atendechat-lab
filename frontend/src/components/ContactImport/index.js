@@ -526,7 +526,6 @@ const ContactImport = () => {
                     </Button>
                     <Button
                         variant="contained"
-                        color="secondary"
                         disabled={uploading}
                         onClick={() => {
                             setRows(null);
@@ -645,7 +644,7 @@ const ContactImport = () => {
                             {...getRootProps()}
                             className="uploaderDrop"
                             style={{
-                                borderRadius: 20,
+                                borderRadius: 12,
                                 maxWidth: 500,
                                 margin: "20px auto",
                                 border: "3px dotted #ddd",

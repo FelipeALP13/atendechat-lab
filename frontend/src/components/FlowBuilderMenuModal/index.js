@@ -270,7 +270,7 @@ const FlowBuilderMenuModal = ({ open, onSave, onUpdate, data, close }) => {
             ))}
           </Stack>
           <DialogActions>
-            <Button onClick={handleClose} color="secondary" variant="outlined">
+            <Button onClick={handleClose} variant="outlined">
               {i18n.t("contactModal.buttons.cancel")}
             </Button>
             <Button

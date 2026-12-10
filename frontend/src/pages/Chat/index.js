@@ -49,14 +49,20 @@ const useStyles = makeStyles((theme) => ({
     position: "relative",
     flex: 1,
     padding: theme.spacing(2),
-    height: `calc(100% - 48px)`,
+    height: "100%",
     overflowY: "hidden",
-    border: "1px solid rgba(0, 0, 0, 0.12)",
+    margin: "0 14px 14px",
+    borderRadius: 22,
+    border: `1px solid ${theme.palette.divider}`,
+    boxShadow: "var(--shadow-float)",
+    [theme.breakpoints.down("sm")]: { margin: 0, borderRadius: 0 },
   },
   gridContainer: {
     flex: 1,
     height: "100%",
-    border: "1px solid rgba(0, 0, 0, 0.12)",
+    border: `1px solid ${theme.palette.divider}`,
+    borderRadius: 16,
+    overflow: "hidden",
     background: theme.palette.background.color,
   },
   gridItem: {
@@ -827,8 +833,8 @@ function Chat(props) {
                 setDialogType("new");
                 setShowDialog(true);
               }}
-              color="secondary"
-              variant="contained"
+              color="primary"
+              variant="outlined"
               fullWidth
             >
               {i18n.t("chatIndex.createGroup")}
@@ -851,6 +857,12 @@ function Chat(props) {
           />
         </Grid>
         <Grid className={classes.gridItem} md={9} item>
+          {!(isObject(currentChat) && has(currentChat, "id")) && (
+            <div style={{ height: "100%", display: "grid", placeContent: "center", textAlign: "center", padding: 24, color: "var(--muted)" }}>
+              <strong style={{ color: "var(--ink)" }}>Nenhuma conversa selecionada</strong>
+              <span>Escolha um chat na lista ao lado.</span>
+            </div>
+          )}
           {isObject(currentChat) && has(currentChat, "id") && (
             <ChatMessages
               chat={currentChat}
@@ -887,8 +899,8 @@ function Chat(props) {
                 alignItems: "center",
                 justifyContent: "flex-end",
                 padding: "16px 16px 0 16px",
-                background: "#fff",
-                borderBottom: "1px solid #eee",
+                background: "var(--surface)",
+                borderBottom: "1px solid var(--line)",
                 position: "sticky",
                 top: 0,
                 zIndex: 100,
@@ -906,7 +918,7 @@ function Chat(props) {
             {/* Abas de Chats e Grupos */}
             <div
               style={{
-                background: "#fff",
+                background: "var(--surface)",
                 position: "sticky",
                 top: 56,
                 zIndex: 99,
@@ -980,8 +992,8 @@ function Chat(props) {
                 display: "flex",
                 alignItems: "center",
                 padding: "10px",
-                borderBottom: "1px solid #eee",
-                background: "#fff",
+                borderBottom: "1px solid var(--line)",
+                background: "var(--surface)",
                 position: "sticky",
                 top: 0,
                 zIndex: 100,
@@ -1137,7 +1149,7 @@ function Chat(props) {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setEditModalOpen(false)} color="secondary">
+          <Button onClick={() => setEditModalOpen(false)}>
             {i18n.t("chatIndex.cancel")}
           </Button>
           <Button onClick={handleEditSubmit} color="primary">
@@ -1152,7 +1164,7 @@ function Chat(props) {
           <Typography>{i18n.t("chatIndex.deleteGroupConfirm")}</Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteModalOpen(false)} color="secondary">
+          <Button onClick={() => setDeleteModalOpen(false)}>
             {i18n.t("chatIndex.cancel")}
           </Button>
           <Button onClick={handleDeleteSubmit} color="primary">
@@ -1184,7 +1196,7 @@ function Chat(props) {
           </FormControl>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setForwardModalOpen(false)} color="secondary">
+          <Button onClick={() => setForwardModalOpen(false)}>
             Cancelar
           </Button>
           <Button

@@ -10,7 +10,6 @@ import FormHelperText from "@material-ui/core/FormHelperText";
 import useSettings from "../../hooks/useSettings";
 import { ToastContainer, toast } from 'react-toastify';
 import { makeStyles } from "@material-ui/core/styles";
-import { grey, blue } from "@material-ui/core/colors";
 
 import { Tab, Tabs, TextField } from "@material-ui/core";
 import { i18n } from "../../translate/i18n";
@@ -30,17 +29,17 @@ const useStyles = makeStyles((theme) => ({
   },
   cardAvatar: {
     fontSize: "55px",
-    color: grey[500],
-    backgroundColor: "#ffffff",
+    color: theme.palette.text.secondary,
+    backgroundColor: theme.palette.background.paper,
     width: theme.spacing(7),
     height: theme.spacing(7),
   },
   cardTitle: {
     fontSize: "18px",
-    color: blue[700],
+    color: theme.palette.primary.main,
   },
   cardSubtitle: {
-    color: grey[600],
+    color: theme.palette.text.secondary,
     fontSize: "14px",
   },
   alignRight: {
@@ -54,8 +53,9 @@ const useStyles = makeStyles((theme) => ({
     textAlign: "left",
   },
   tab: {
-    backgroundColor: theme.mode === 'light' ? "#f2f2f2" : "#7f7f7f",
-    borderRadius: 4,
+    backgroundColor: theme.palette.tabHeaderBackground,
+    borderRadius: 12,
+    marginTop: theme.spacing(1),
     width: "100%",
     "& .MuiTabs-flexContainer": {
       justifyContent: "center"

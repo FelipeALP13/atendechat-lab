@@ -17,6 +17,7 @@ import ShowCompanyService from "../services/CompanyService/ShowCompanyService";
 import { getWbot } from "../libs/wbot";
 import FindCompaniesWhatsappService from "../services/CompanyService/FindCompaniesWhatsappService";
 import User from "../models/User";
+import { assertCanEditUser, isAdminPerson } from "../helpers/access";
 
 import { head } from "lodash";
 import ToggleChangeWidthService from "../services/UserServices/ToggleChangeWidthService";
@@ -84,17 +85,20 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
 
   const { dateToClient } = useDate();
 
+  // O cadastro público sempre cria uma empresa nova: nada do corpo pode apontar para uma existente.
+  const isSignup = req.path === "/signup";
+
   if (req.user !== undefined) {
     const { companyId: cId } = req.user;
     userCompanyId = cId;
   }
 
   if (
-    req.url === "/signup" &&
+    isSignup &&
     (await CheckSettingsHelper("userCreation")) === "disabled"
   ) {
     throw new AppError("ERR_USER_CREATION_DISABLED", 403);
-  } else if (req.url !== "/signup" && req.user.profile !== "admin") {
+  } else if (!isSignup && req.user.profile !== "admin") {
     throw new AppError("ERR_NO_PERMISSION", 403);
   }
 
@@ -103,11 +107,16 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
   }
 
   // Validar se CNPJ foi fornecido no signup
-  if (req.url === "/signup" && (!document || document.trim() === "")) {
+  if (isSignup && (!document || document.trim() === "")) {
     throw new AppError("CNPJ é obrigatório para o cadastro", 400);
   }
 
-  const companyUser = bodyCompanyId || userCompanyId;
+  // Só o super administrador cria usuário em outra empresa.
+  let companyUser: number | null = null;
+  if (!isSignup) {
+    const requester = await User.findByPk(req.user.id);
+    companyUser = (requester?.super && bodyCompanyId) || userCompanyId;
+  }
 
   let plan = null;
   if (planId) {
@@ -117,6 +126,7 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
   }
 
   if (!companyUser) {
+    if (!plan) throw new AppError("Escolha um plano para o cadastro", 400);
     let date = "";
     if (plan.trial === true) {
       const dataNowMoreTwoDays = new Date();
@@ -306,9 +316,10 @@ export const remove = async (
   res: Response
 ): Promise<Response> => {
   const { userId } = req.params;
-  const { companyId, id, profile } = req.user;
+  const { companyId, id } = req.user;
+  const requester = await User.findByPk(id);
 
-  if (profile !== "admin") {
+  if (!isAdminPerson(requester)) {
     throw new AppError("ERR_NO_PERMISSION", 403);
   }
 
@@ -319,6 +330,9 @@ export const remove = async (
   const user = await User.findOne({
     where: { id: userId }
   });
+
+  if (!user) throw new AppError("ERR_NO_USER_FOUND", 404);
+  if (user.super && !requester.super) throw new AppError("ERR_NO_PERMISSION", 403);
 
   if (companyId !== user.companyId) {
     return res
@@ -341,9 +355,14 @@ export const list = async (req: Request, res: Response): Promise<Response> => {
   const { companyId } = req.query;
   const { companyId: userCompanyId } = req.user;
 
-  const users = await SimpleListService({
-    companyId: companyId ? +companyId : userCompanyId
-  });
+  let target = userCompanyId;
+  if (companyId && +companyId !== userCompanyId) {
+    const requester = await User.findByPk(req.user.id);
+    if (!requester?.super) throw new AppError("ERR_NO_PERMISSION", 403);
+    target = +companyId;
+  }
+
+  const users = await SimpleListService({ companyId: target });
 
   return res.status(200).json(users);
 };
@@ -371,6 +390,7 @@ export const mediaUpload = async (
     if (user.companyId !== companyId) {
       throw new AppError("Usuário não pertence a esta empresa", 403);
     }
+    assertCanEditUser(await User.findByPk(req.user.id), user);
 
     // Salvar apenas o nome do arquivo (sem caminho)
     user.profileImage = file.filename;
@@ -404,6 +424,7 @@ export const toggleChangeWidht = async (
   const { defaultTicketsManagerWidth } = req.body;
 
   const { companyId } = req.user;
+  if (Number(userId) !== Number(req.user.id)) throw new AppError("ERR_NO_PERMISSION", 403);
   const user = await ToggleChangeWidthService({
     userId,
     defaultTicketsManagerWidth
@@ -424,6 +445,7 @@ export const updateOnlineStatus = async (
 ): Promise<Response> => {
   const { userId } = req.params;
   const { online } = req.body;
+  if (Number(userId) !== Number(req.user.id)) throw new AppError("ERR_NO_PERMISSION", 403);
 
   await UpdateUserOnlineStatusService({
     userId: +userId,
